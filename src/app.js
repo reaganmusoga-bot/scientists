@@ -11,14 +11,15 @@ import {
 import {
   subscribeInnovations, createInnovation, deleteInnovation,
   trackStat, subscribeSaved, addSaved, removeSaved,
-  listUsers, getUserByEmail
+  listUsers, getUserByEmail,
+  filterPublicInnovations, isVisibleToUser
 } from "./data.js";
 import {
   sendMessage, subscribeConversations, subscribeThread,
   markThreadRead, deleteConversation, subscribeUnreadCount
 } from "./messages.js";
 import {
-  isAdmin, renderAdminDashboard, setAdminInnovations
+  isAdmin, renderAdminDashboard, setAdminInnovations, isSuperAdmin
 } from "./admin.js";
 import { deleteAccount, countUserData } from "./account.js";
 
@@ -71,11 +72,12 @@ const ROLES = [
 const VIEW_PERMISSIONS = {
   home: [],
   browse: [],
-  challenges: [],          // ← ADD THIS LINE
+  challenges: [],
   about: [],
   submit: ["Young Scientist", "University Chapter", "Industry / Investor", "Government / Policy"],
   chapters: ["University Chapter"],
-  admin: ["Government / Policy"],
+  // Super Admin, Sector Desk, Regulatory and Government can open admin / desk tools
+  admin: ["Government / Policy", "sector_desk", "Sector Desk", "regulatory", "Regulatory Body", "regulator"],
   messages: ["Young Scientist", "University Chapter", "Industry / Investor", "Government / Policy"]
 };
 
@@ -195,10 +197,13 @@ function isSuperAdminUser(user) {
   return false;
 }
 
-/** True if Super Admin or admin.js reports isAdmin */
+/** True if Super Admin, platform admin, Sector Desk or Regulatory */
 function userIsAdmin(user) {
   if (!user) return false;
   if (isSuperAdminUser(user)) return true;
+  const role = (user.role || "").toLowerCase();
+  if (role === "sector_desk" || role === "sector desk") return true;
+  if (role === "regulatory" || role === "regulatory body" || role === "regulator") return true;
   try { return typeof isAdmin === "function" && isAdmin(user); } catch (_) { return false; }
 }
 
@@ -290,6 +295,7 @@ window.addEventListener("firebase-ready", () => {
       }
 
       CURRENT_USER = profile;
+      window.CURRENT_USER = CURRENT_USER; // used by admin pipeline modal
       console.info("[SciPool] Signed in:", CURRENT_USER.email, "role:", CURRENT_USER.role, "isAdmin:", userIsAdmin(CURRENT_USER));
 
       if (CURRENT_USER) {
@@ -317,6 +323,7 @@ window.addEventListener("firebase-ready", () => {
       }
     } else {
       CURRENT_USER = null;
+      window.CURRENT_USER = null;
       SAVED_CACHE = [];
       USERS_CACHE = [];
       if (unsubSaved) { unsubSaved(); unsubSaved = null; }
@@ -537,7 +544,7 @@ function renderStats() {
 
 function renderSectorsLanding() {
   const counts = {};
-  DB.filter(d => d.visibility !== "private").forEach(d => {
+  filterPublicInnovations(DB).forEach(d => {
     counts[d.sector] = (counts[d.sector] || 0) + 1;
   });
   const el = document.getElementById("landing-sectors");
@@ -560,7 +567,7 @@ function browseBySector(sector) {
 }
 
 function renderLandingPreview() {
-  const preview = DB.filter(d => d.visibility === "public").slice(0, 6);
+  const preview = filterPublicInnovations(DB).slice(0, 6);
   const el = document.getElementById("landing-preview");
   if (!el) return;
   el.innerHTML = preview.map(item => {
@@ -709,9 +716,10 @@ function cardHTML(item) {
 }
 
 function renderHome() {
-  const featured = DB.filter(d => d.featured && d.visibility === "public");
-  const editorPicks = DB.filter(d => d.editorPick && !d.featured && d.visibility === "public");
-  const rest = DB.filter(d => !d.featured && !d.editorPick && d.visibility === "public");
+  const publicItems = filterPublicInnovations(DB);
+  const featured = publicItems.filter(d => d.featured);
+  const editorPicks = publicItems.filter(d => d.editorPick && !d.featured);
+  const rest = publicItems.filter(d => !d.featured && !d.editorPick);
   const ordered = [...featured, ...editorPicks, ...rest].slice(0, 8);
 
   const el = document.getElementById("home-featured");
@@ -772,8 +780,9 @@ function renderFeaturedInnovators() {
    ============================================================ */
 
 function renderBrowseSidebars() {
+  const publicDB = filterPublicInnovations(DB);
   const counts = {};
-  DB.filter(d => d.visibility !== "private").forEach(d => {
+  publicDB.forEach(d => {
     counts[d.sector] = (counts[d.sector] || 0) + 1;
   });
   const sectorList = document.getElementById("sector-list");
@@ -781,7 +790,7 @@ function renderBrowseSidebars() {
     sectorList.innerHTML = `
       <li class="${browseState.sector === "" ? "active" : ""}" data-sector="">
         <span><span class="ico">📋</span>All sectors</span>
-        <span class="count">${DB.filter(d => d.visibility !== "private").length}</span>
+        <span class="count">${publicDB.length}</span>
       </li>
       ${Object.entries(counts).sort((a,b) => b[1] - a[1]).map(([s, c]) => `
         <li class="${browseState.sector === s ? "active" : ""}" data-sector="${escapeHtml(s)}">
@@ -796,7 +805,7 @@ function renderBrowseSidebars() {
   }
 
   const uniCounts = {};
-  DB.filter(d => d.visibility !== "private").forEach(d => {
+  publicDB.forEach(d => {
     uniCounts[d.university] = (uniCounts[d.university] || 0) + 1;
   });
   const uniList = document.getElementById("uni-list");
@@ -804,7 +813,7 @@ function renderBrowseSidebars() {
     uniList.innerHTML = `
       <li class="${browseState.university === "" ? "active" : ""}" data-uni="">
         <span><span class="ico">🎓</span>All universities</span>
-        <span class="count">${DB.filter(d => d.visibility !== "private").length}</span>
+        <span class="count">${publicDB.length}</span>
       </li>
       ${Object.entries(uniCounts).sort((a,b) => b[1] - a[1]).map(([u, c]) => `
         <li class="${browseState.university === u ? "active" : ""}" data-uni="${escapeHtml(u)}">
@@ -825,7 +834,7 @@ function renderBrowseSidebars() {
         <span><span class="ico">📊</span>All TRL levels</span>
       </li>
       ${[9,8,7,6,5,4,3,2,1].map(t => {
-        const c = DB.filter(d => d.visibility !== "private" && d.trl === t).length;
+        const c = publicDB.filter(d => d.trl === t).length;
         return `<li class="${browseState.trl === String(t) ? "active" : ""}" data-trl="${t}">
           <span><span class="ico">TRL ${t}</span> ${TRL_LABELS[t]}</span>
           <span class="count">${c}</span>
@@ -867,7 +876,7 @@ function renderTopInnovators() {
 
 function renderTrendingSectors() {
   const counts = {};
-  DB.filter(d => d.visibility !== "private").forEach(d => {
+  filterPublicInnovations(DB).forEach(d => {
     counts[d.sector] = (counts[d.sector] || 0) + 1;
   });
   const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0, 6);
@@ -883,7 +892,14 @@ function renderTrendingSectors() {
 }
 
 function getFilteredResults() {
-  let results = DB.filter(d => d.visibility !== "private");
+  // Public browse only shows published research.
+  // Authors / desks / regulators still see their restricted items via isVisibleToUser when needed.
+  let results = filterPublicInnovations(DB);
+  if (CURRENT_USER) {
+    // Also include items the signed-in user is allowed to see (own work, desk queue, etc.)
+    const extra = DB.filter(d => !results.includes(d) && isVisibleToUser(d, CURRENT_USER));
+    results = results.concat(extra);
+  }
   if (browseState.savedOnly) {
     results = results.filter(d => SAVED_CACHE.includes(d.id));
   }
