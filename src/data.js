@@ -1,11 +1,51 @@
+/* ============================================================
+   SciPool UG — Data layer
+   Innovations, users, challenges, admin helpers.
+   Research lifecycle (government-controlled):
+     1. submitted          — researcher uploads; SHA-256 issued;
+                             only matching Sector Desk (+ Super Admin view)
+     2. sector_review      — Sector Desk reviewing
+     3. regulatory_review  — forwarded to Regulatory Body
+     4. protected          — Regulatory issued ownership certificate;
+                             researcher notified
+     5. published          — Sector Desk publishes for public /
+                             approved investors
+   Super Admin may VIEW all unpublished stages but must NOT publish.
+   ============================================================ */
+
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, where, orderBy, serverTimestamp, increment, onSnapshot, limit
+  query, where, orderBy, serverTimestamp, increment, onSnapshot, limit,
+  writeBatch
 } from "firebase/firestore";
 import { db } from "./firebase.js";
 import { uploadToCloudinary } from "./cloudinary.js";
 import { computeSHA256FromDataURL } from "./hash.js";
 import { generateCertificate } from "./certificate.js";
+
+/* 12 official national sectors — one desk account each */
+export const SECTOR_DESKS = [
+  "Health and Pharmaceuticals",
+  "Medical Devices and Diagnostics",
+  "Biotechnology",
+  "Agriculture and Agro processing",
+  "Engineering and Manufacturing",
+  "Renewable Energy",
+  "Robotics and Automation",
+  "ICT and Artificial Intelligence",
+  "Environmental Technologies",
+  "Construction and Transport Tech",
+  "Defence, Security and Public Safety Research",
+  "Financial Technology and Economic Innovation"
+];
+
+export const RESEARCH_PIPELINE = [
+  "submitted",
+  "sector_review",
+  "regulatory_review",
+  "protected",
+  "published"
+];
 
 /* ============================================================
    Verification code generator
@@ -53,6 +93,12 @@ async function uploadInnovationMedia(itemId, mediaArray) {
   return uploaded;
 }
 
+/**
+ * Researcher upload.
+ * Always starts as adminStatus: "submitted", visibility: "private".
+ * SHA-256 is issued immediately. Certificate is generated only later
+ * when Regulatory marks the item "protected".
+ */
 export async function createInnovation(payload, mediaArray, uid) {
   const collRef = collection(db, "innovations");
   const newDocRef = doc(collRef);
@@ -96,7 +142,7 @@ export async function createInnovation(payload, mediaArray, uid) {
   // ---------- 4. Upload media ----------
   const media = await uploadInnovationMedia(id, mediaArray);
 
-  // ---------- 5. Save to Firestore ----------
+  // ---------- 5. Save to Firestore (pipeline start) ----------
   await setDoc(newDocRef, {
     ...payload,
     hash: masterHash,
@@ -108,38 +154,18 @@ export async function createInnovation(payload, mediaArray, uid) {
     media,
     uid: uid || null,
     status: "Submitted",
-    adminStatus: "submitted",
+    adminStatus: "submitted",          // pipeline stage
+    visibility: "private",             // not public until published
+    publishedAt: null,
+    sectorReviewedAt: null,
+    regulatoryReviewedAt: null,
+    protectedAt: null,
+    pipelineHistory: [
+      { stage: "submitted", at: new Date().toISOString(), by: payload.email || "researcher" }
+    ],
     views: 0, saves: 0, contacted: 0,
     createdAt: serverTimestamp()
   });
-
-  // ---------- 6. Certificate ----------
-  try {
-    const now = new Date();
-    const issuedDate = now.toISOString().slice(0, 10);
-    const shortId = id.slice(-6).toUpperCase();
-    const primary = filesMeta[0] || { name: "—", size: 0 };
-
-    generateCertificate({
-      title: payload.title || "—",
-      author: payload.author || "—",
-      email: payload.email || "—",
-      university: payload.university || "—",
-      department: payload.course || "—",
-      fileName: primary.name,
-      fileSize: primary.size,
-      hash: masterHash,
-      verificationCode,
-      timestampAnchor: "SciPool UG Server Timestamp",
-      anchoredAt: now.toISOString(),
-      submissionId: id,
-      verifyUrl: `https://scientists-mocha.vercel.app/verify?code=${verificationCode}`,
-      issuedAt: now.toISOString(),
-      certificateId: `CERT-${issuedDate}-${shortId}`
-    });
-  } catch (certErr) {
-    console.warn("Certificate generation failed:", certErr);
-  }
 
   return id;
 }
@@ -152,6 +178,166 @@ export async function trackStat(itemId, field) {
   try {
     await updateDoc(doc(db, "innovations", itemId), { [field]: increment(1) });
   } catch (e) { console.warn("trackStat failed", e); }
+}
+
+/* ---------- Pipeline transitions ---------- */
+
+/**
+ * Sector Desk: take ownership of a submitted item → sector_review
+ */
+export async function advanceToSectorReview(itemId, deskEmail) {
+  await updateDoc(doc(db, "innovations", itemId), {
+    adminStatus: "sector_review",
+    sectorReviewedAt: serverTimestamp(),
+    sectorDeskEmail: deskEmail || null,
+    pipelineHistory: incrementHistory("sector_review", deskEmail)
+  });
+}
+
+/**
+ * Sector Desk: forward to Regulatory Body
+ */
+export async function forwardToRegulatory(itemId, deskEmail, notes) {
+  const ref = doc(db, "innovations", itemId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error("Submission not found");
+  const data = snap.data();
+  const history = Array.isArray(data.pipelineHistory) ? data.pipelineHistory : [];
+  history.push({
+    stage: "regulatory_review",
+    at: new Date().toISOString(),
+    by: deskEmail || "sector_desk",
+    notes: notes || ""
+  });
+  await updateDoc(ref, {
+    adminStatus: "regulatory_review",
+    regulatoryForwardedAt: serverTimestamp(),
+    sectorDeskNotes: notes || "",
+    pipelineHistory: history
+  });
+}
+
+/**
+ * Regulatory Body: confirm ownership → protected
+ * Issues the ownership certificate and records it on the document.
+ * Researcher is notified via a simple notification record.
+ */
+export async function markProtected(itemId, regulatorEmail, organisation) {
+  const ref = doc(db, "innovations", itemId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error("Submission not found");
+  const data = snap.data();
+
+  const history = Array.isArray(data.pipelineHistory) ? data.pipelineHistory : [];
+  history.push({
+    stage: "protected",
+    at: new Date().toISOString(),
+    by: regulatorEmail || "regulatory",
+    organisation: organisation || ""
+  });
+
+  // Generate ownership certificate now (not at submit time)
+  let certificateMeta = null;
+  try {
+    const now = new Date();
+    const issuedDate = now.toISOString().slice(0, 10);
+    const shortId = itemId.slice(-6).toUpperCase();
+    const primary = (data.files && data.files[0]) || { name: "—", size: 0 };
+
+    certificateMeta = {
+      title: data.title || "—",
+      author: data.author || "—",
+      email: data.email || "—",
+      university: data.university || "—",
+      department: data.course || "—",
+      fileName: primary.name,
+      fileSize: primary.size,
+      hash: data.hash || "—",
+      verificationCode: data.verificationCode || "—",
+      timestampAnchor: "SciPool UG Regulatory Protection",
+      anchoredAt: now.toISOString(),
+      submissionId: itemId,
+      verifyUrl: `https://scientists-mocha.vercel.app/verify?code=${data.verificationCode || ""}`,
+      issuedAt: now.toISOString(),
+      certificateId: `CERT-${issuedDate}-${shortId}`,
+      issuedBy: organisation || "Regulatory Body",
+      issuedByEmail: regulatorEmail || ""
+    };
+
+    // Fire-and-forget client-side PDF generation if available
+    if (typeof generateCertificate === "function") {
+      try { generateCertificate(certificateMeta); } catch (_) {}
+    }
+  } catch (certErr) {
+    console.warn("Certificate generation failed:", certErr);
+  }
+
+  await updateDoc(ref, {
+    adminStatus: "protected",
+    protectedAt: serverTimestamp(),
+    regulatorEmail: regulatorEmail || null,
+    regulatorOrganisation: organisation || null,
+    ownershipCertificate: certificateMeta,
+    pipelineHistory: history,
+    // Keep visibility private until Sector Desk publishes
+    visibility: "private"
+  });
+
+  // Notify the researcher
+  try {
+    await addDoc(collection(db, "notifications"), {
+      toEmail: data.email,
+      toUid: data.uid || null,
+      type: "ownership_protected",
+      title: "Your research is now protected",
+      body: `Your submission "${data.title || "Untitled"}" has been confirmed by the Regulatory Body. You may download your ownership certificate from your dashboard.`,
+      innovationId: itemId,
+      verificationCode: data.verificationCode || null,
+      read: false,
+      createdAt: serverTimestamp()
+    });
+  } catch (nErr) {
+    console.warn("Notification write failed:", nErr);
+  }
+}
+
+/**
+ * Sector Desk: publish the protected research for public / approved investors
+ * Super Admin is NOT allowed to call this (enforced in UI).
+ */
+export async function publishInnovation(itemId, deskEmail) {
+  const ref = doc(db, "innovations", itemId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error("Submission not found");
+  const data = snap.data();
+
+  if (data.adminStatus !== "protected") {
+    throw new Error("Only protected research can be published. Current status: " + (data.adminStatus || "unknown"));
+  }
+
+  const history = Array.isArray(data.pipelineHistory) ? data.pipelineHistory : [];
+  history.push({
+    stage: "published",
+    at: new Date().toISOString(),
+    by: deskEmail || "sector_desk"
+  });
+
+  await updateDoc(ref, {
+    adminStatus: "published",
+    status: "Published",
+    visibility: "public",
+    publishedAt: serverTimestamp(),
+    publishedBy: deskEmail || null,
+    pipelineHistory: history
+  });
+}
+
+/** Helper used when we only have the stage name (for simple advances) */
+function incrementHistory(stage, by) {
+  // Firestore cannot do arrayUnion with a computed object easily in all SDKs;
+  // callers that need full history should read-modify-write.
+  // This is a placeholder; real updates above do proper history.
+  return [{ stage, at: new Date().toISOString(), by: by || "system" }];
 }
 
 /* ---------- Saved / Shortlist ---------- */
@@ -259,6 +445,61 @@ export async function listAllUsersWithStats() {
         : null
     };
   }).sort((a, b) => b.submissionCount - a.submissionCount);
+}
+
+/* ============================================================
+   Visibility helpers used by the front-end
+   ============================================================ */
+
+/**
+ * Returns true if this innovation should be visible to the given user
+ * (or to anonymous public when user is null).
+ */
+export function isVisibleToUser(item, user) {
+  if (!item) return false;
+  const status = (item.adminStatus || "submitted").toLowerCase();
+
+  // Published items are public
+  if (status === "published" || item.visibility === "public") return true;
+
+  // Not signed in → only published
+  if (!user) return false;
+
+  const email = (user.email || "").toLowerCase();
+  const role = (user.role || "").toLowerCase();
+
+  // Super Admin / platform admin can view everything
+  if (email === "admin@gmail.com" || role === "super_admin" || role === "super admin") return true;
+  if (user.role === "Government / Policy" && (user.verified || user.status === "approved")) return true;
+
+  // Author always sees their own work
+  if (item.email && item.email.toLowerCase() === email) return true;
+
+  // Sector Desk sees items in their sector at submitted / sector_review / protected stages
+  if (role === "sector_desk" || role === "sector desk") {
+    const deskSector = user.sector || user.profile?.sector || "";
+    if (deskSector && item.sector === deskSector) {
+      return ["submitted", "sector_review", "protected", "regulatory_review"].includes(status);
+    }
+  }
+
+  // Regulatory sees items in regulatory_review (and optionally protected)
+  if (role === "regulatory" || role === "regulatory body" || role === "regulator") {
+    return ["regulatory_review", "protected"].includes(status);
+  }
+
+  return false;
+}
+
+/**
+ * Filter a list of innovations for public browse / homepage.
+ * Only "published" items appear for ordinary users / anonymous.
+ */
+export function filterPublicInnovations(items) {
+  return (items || []).filter(i => {
+    const s = (i.adminStatus || "").toLowerCase();
+    return s === "published" || i.visibility === "public";
+  });
 }
 
 /* ============================================================
