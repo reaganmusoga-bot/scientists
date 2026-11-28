@@ -1,6 +1,8 @@
 /* ============================================================
    SciPool UG — Admin Dashboard
    Submissions moderation, researcher management, featuring.
+   Super Admin: admin@gmail.com (primary)
+   Legacy admin email retained for compatibility.
    ============================================================ */
 
 import {
@@ -25,15 +27,35 @@ let adminState = {
   researchersFilter: "all",
   cachedUsers: null,
   currentInnovations: [],
-  adminEmail: "reaganmusoga@gmail.com"
+  // Primary Super Admin (government-controlled). Email is fixed.
+  superAdminEmail: "admin@gmail.com",
+  // Optional additional admin emails (legacy / operators)
+  adminEmails: ["admin@gmail.com", "reaganmusoga@gmail.com"]
 };
 
 /* ============================================================
    EXPORTS
    ============================================================ */
 
+/**
+ * Platform admin check used across the app.
+ * True for Super Admin (admin@gmail.com) and any listed admin emails.
+ */
 export function isAdmin(user) {
-  return !!(user && user.email === adminState.adminEmail);
+  if (!user || !user.email) return false;
+  const email = String(user.email).toLowerCase().trim();
+  if (email === adminState.superAdminEmail.toLowerCase()) return true;
+  if (adminState.adminEmails.some(e => e.toLowerCase() === email)) return true;
+  // Also honour role from profile if present
+  if (user.role === "super_admin" || user.role === "Super Admin") return true;
+  return false;
+}
+
+export function isSuperAdmin(user) {
+  if (!user || !user.email) return false;
+  return String(user.email).toLowerCase().trim() === adminState.superAdminEmail.toLowerCase()
+    || user.role === "super_admin"
+    || user.role === "Super Admin";
 }
 
 export function setAdminInnovations(items) {
@@ -89,13 +111,14 @@ export function renderAdminDashboard() {
   container.innerHTML = `
     <div class="chapter-header" style="margin-bottom:22px;">
       <h2>Platform <span>Administration</span></h2>
-      <p>Manage every submission, every researcher, and what gets featured on the homepage.</p>
+      <p>Manage every submission, every researcher, and what gets featured on the homepage. Super Admin controls account approvals and sector desks.</p>
     </div>
 
     <div class="tab-switch" id="admin-tabs">
       <button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">📋 Submissions</button>
       <button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">👥 Researchers</button>
       <button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">⭐ Featured</button>
+      <button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">✅ Approvals</button>
     </div>
 
     <div id="admin-tab-content"></div>
@@ -111,6 +134,7 @@ export function renderAdminDashboard() {
   const content = document.getElementById("admin-tab-content");
   if (adminState.tab === "submissions") renderSubmissionsTab(content);
   else if (adminState.tab === "researchers") renderResearchersTab(content);
+  else if (adminState.tab === "approvals") renderApprovalsTab(content);
   else renderFeaturedTab(content);
 }
 
@@ -282,9 +306,12 @@ function statusPill(status) {
     published: "background:#E8F3E3;color:#1e3a0f;",
     disputed: "background:#FFD9DF;color:#9B0A22;",
     archived: "background:#EEE;color:#555;",
-    rejected: "background:#FFE5E9;color:#9B0A22;"
+    rejected: "background:#FFE5E9;color:#9B0A22;",
+    sector_review: "background:#E8F0FF;color:#1a3a6b;",
+    regulatory_review: "background:#F3E8FF;color:#4a1a6b;",
+    protected: "background:#E8F3E3;color:#1e3a0f;"
   };
-  const label = s.charAt(0).toUpperCase() + s.slice(1);
+  const label = s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
   return `<span class="pill" style="${map[s] || map.submitted}">${label}</span>`;
 }
 
@@ -570,6 +597,9 @@ function paintResearcherRows() {
 
 function userStatusPill(u) {
   if (u.suspended) return `<span class="pill" style="background:#FFE5E9;color:#9B0A22;">Suspended</span>`;
+  if (u.status === "pending" || u.accountStatus === "pending") {
+    return `<span class="pill" style="background:#FFF4E5;color:#6b3d00;">Pending approval</span>`;
+  }
   if (u.verified) return `<span class="pill" style="background:#E8F3E3;color:#1e3a0f;">Verified</span>`;
   return `<span class="pill" style="background:#FFF4E5;color:#6b3d00;">Unverified</span>`;
 }
@@ -699,7 +729,6 @@ async function openManageUserModal(uid) {
       });
       await batch.commit();
 
-      // Update local cache
       adminState.currentInnovations = adminState.currentInnovations.filter(
         i => i.email !== user.email
       );
@@ -872,3 +901,146 @@ function renderFeaturedUsersList(users) {
     </div>
   `;
 }
+
+/* ============================================================
+   TAB 4: APPROVALS (Investor / Government pending accounts)
+   Super Admin only — approve or reject access requests.
+   ============================================================ */
+
+async function renderApprovalsTab(el) {
+  el.innerHTML = `<div style="padding:40px; text-align:center; color:var(--ink-faint);">Loading pending accounts…</div>`;
+
+  try {
+    if (!adminState.cachedUsers) {
+      adminState.cachedUsers = await listAllUsersWithStats();
+    }
+  } catch (e) {
+    el.innerHTML = `<div class="alert alert-warn">Could not load users: ${esc(e.message)}</div>`;
+    return;
+  }
+
+  const pendingRoles = ["Industry / Investor", "Government / Policy", "investor", "government"];
+  const pending = (adminState.cachedUsers || []).filter(u => {
+    const role = u.role || "";
+    const status = (u.status || u.accountStatus || "").toLowerCase();
+    const needsApproval = pendingRoles.includes(role);
+    return needsApproval && (status === "pending" || status === "" || (!u.verified && needsApproval));
+  });
+
+  const approvedInvestors = (adminState.cachedUsers || []).filter(u =>
+    (u.role === "Industry / Investor" || u.role === "investor") &&
+    (u.verified || u.status === "approved" || u.accountStatus === "approved")
+  );
+  const approvedGov = (adminState.cachedUsers || []).filter(u =>
+    (u.role === "Government / Policy" || u.role === "government") &&
+    (u.verified || u.status === "approved" || u.accountStatus === "approved")
+  );
+
+  el.innerHTML = `
+    <div class="alert alert-info">
+      <strong>Super Admin control.</strong> Investor and Government accounts must be approved before they can browse the full pool or post challenges. Young Scientists and University Chapters do not need approval.
+    </div>
+
+    <div class="dash-kpis" style="margin-bottom:18px;">
+      <div class="dash-kpi red"><div class="k-lbl">Pending approval</div><div class="k-val">${pending.length}</div></div>
+      <div class="dash-kpi"><div class="k-lbl">Approved investors</div><div class="k-val">${approvedInvestors.length}</div></div>
+      <div class="dash-kpi black"><div class="k-lbl">Approved government</div><div class="k-val">${approvedGov.length}</div></div>
+    </div>
+
+    <div class="section-header-row" style="margin-top:12px;">
+      <h3 class="section-title">Pending requests (${pending.length})</h3>
+    </div>
+
+    ${pending.length === 0
+      ? `<p style="color:var(--ink-faint); font-size:13px; padding:12px 0;">No pending Investor or Government accounts.</p>`
+      : `<div class="table-scroll"><table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Organisation</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pending.map(u => {
+              const org = u.profile?.organisation || u.profile?.ministry || u.profile?.orgType || "—";
+              return `
+                <tr data-uid="${u.uid}">
+                  <td><strong>${esc(u.name || "")}</strong></td>
+                  <td style="font-size:12px;">${esc(u.email || "")}</td>
+                  <td>${esc(u.role || "")}</td>
+                  <td style="font-size:12px;">${esc(org)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn-tiny yellow" data-approve="${u.uid}" type="button">Approve</button>
+                    <button class="btn-tiny red" data-reject="${u.uid}" type="button">Reject</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table></div>`
+    }
+  `;
+
+  el.querySelectorAll("[data-approve]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const uid = btn.dataset.approve;
+      try {
+        await verifyUser(uid, true);
+        // Also mark account status if the field exists in your data layer
+        try {
+          await updateDoc(doc(db, "users", uid), {
+            status: "approved",
+            accountStatus: "approved",
+            verified: true,
+            approvedAt: serverTimestamp()
+          });
+        } catch (_) { /* field may not exist yet */ }
+        const u = adminState.cachedUsers.find(x => x.uid === uid);
+        if (u) {
+          u.verified = true;
+          u.status = "approved";
+          u.accountStatus = "approved";
+        }
+        flash("Account approved");
+        renderApprovalsTab(el);
+      } catch (err) {
+        console.error(err);
+        flash("Approve failed");
+      }
+    });
+  });
+
+  el.querySelectorAll("[data-reject]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const uid = btn.dataset.reject;
+      if (!confirm("Reject this account request? They will not get full access.")) return;
+      try {
+        await verifyUser(uid, false);
+        try {
+          await updateDoc(doc(db, "users", uid), {
+            status: "rejected",
+            accountStatus: "rejected",
+            verified: false,
+            rejectedAt: serverTimestamp()
+          });
+        } catch (_) {}
+        const u = adminState.cachedUsers.find(x => x.uid === uid);
+        if (u) {
+          u.verified = false;
+          u.status = "rejected";
+          u.accountStatus = "rejected";
+        }
+        flash("Account rejected");
+        renderApprovalsTab(el);
+      } catch (err) {
+        console.error(err);
+        flash("Reject failed");
+      }
+    });
+  });
+}
+
+console.log("SciPool: admin.js loaded (Super Admin = admin@gmail.com)");
