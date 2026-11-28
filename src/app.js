@@ -262,8 +262,36 @@ function isSaved(id) { return SAVED_CACHE.includes(id); }
 window.addEventListener("firebase-ready", () => {
   onAuth(async (fbUser) => {
     if (fbUser) {
-      const profile = await getUserProfile(fbUser.uid);
+      let profile = await getUserProfile(fbUser.uid);
+
+      // Guarantee we always have a usable CURRENT_USER when Auth is signed in
+      if (!profile) {
+        profile = {
+          uid: fbUser.uid,
+          name: fbUser.displayName || "User",
+          email: (fbUser.email || "").toLowerCase(),
+          role: (fbUser.email || "").toLowerCase() === "admin@gmail.com" ? "super_admin" : "Young Scientist",
+          profile: {},
+          status: "approved",
+          accountStatus: "approved",
+          verified: true
+        };
+      }
+
+      // Always prefer Auth email for admin checks
+      if (!profile.email && fbUser.email) {
+        profile.email = fbUser.email.toLowerCase();
+      }
+      if ((profile.email || "").toLowerCase() === "admin@gmail.com") {
+        profile.role = "super_admin";
+        profile.status = "approved";
+        profile.accountStatus = "approved";
+        profile.verified = true;
+      }
+
       CURRENT_USER = profile;
+      console.info("[SciPool] Signed in:", CURRENT_USER.email, "role:", CURRENT_USER.role, "isAdmin:", userIsAdmin(CURRENT_USER));
+
       if (CURRENT_USER) {
         if (unsubSaved) unsubSaved();
         unsubSaved = subscribeSaved(CURRENT_USER.uid, ids => {
@@ -273,9 +301,16 @@ window.addEventListener("firebase-ready", () => {
         });
 
         if (unsubUnread) unsubUnread();
-        unsubUnread = subscribeUnreadCount(CURRENT_USER.email, total => applyUnreadBadge(total));
+        if (CURRENT_USER.email) {
+          unsubUnread = subscribeUnreadCount(CURRENT_USER.email, total => applyUnreadBadge(total));
+        }
 
-        USERS_CACHE = await listUsers();
+        try {
+          USERS_CACHE = await listUsers();
+        } catch (e) {
+          console.warn("listUsers failed", e);
+          USERS_CACHE = [];
+        }
         if (CURRENT_USER.role === "University Chapter" && CURRENT_USER.profile?.chapterUniversity) {
           currentChapter = CURRENT_USER.profile.chapterUniversity;
         }
@@ -288,6 +323,7 @@ window.addEventListener("firebase-ready", () => {
       if (unsubUnread) { unsubUnread(); unsubUnread = null; }
     }
     updateAuthUI();
+    applyBodyRoleClasses();
     swapHomeView();
   });
 
