@@ -8,7 +8,9 @@
 import {
   setFeatured, setEditorPick, setAdminStatus, setAdminNotes,
   verifyUser, featureUser, suspendUser, setUserAdminNotes,
-  listAllUsersWithStats, deleteInnovation, listUsers
+  listAllUsersWithStats, deleteInnovation, listUsers,
+  forwardToRegulatory, markProtected, publishInnovation,
+  advanceToSectorReview
 } from "./data.js";
 import {
   collection, query, where, getDocs, writeBatch, doc, setDoc, updateDoc, serverTimestamp
@@ -78,7 +80,7 @@ let adminState = {
 
 /**
  * Platform admin check used across the app.
- * True for Super Admin (admin@gmail.com) and any listed admin emails.
+ * True for Super Admin, listed admin emails, Sector Desk and Regulatory staff.
  */
 export function isAdmin(user) {
   if (!user || !user.email) return false;
@@ -87,6 +89,9 @@ export function isAdmin(user) {
   if (adminState.adminEmails.some(e => e.toLowerCase() === email)) return true;
   // Also honour role from profile if present
   if (user.role === "super_admin" || user.role === "Super Admin") return true;
+  const role = String(user.role || "").toLowerCase();
+  if (role === "sector_desk" || role === "sector desk") return true;
+  if (role === "regulatory" || role === "regulatory body" || role === "regulator") return true;
   return false;
 }
 
@@ -263,6 +268,28 @@ function paintSubmissionRows() {
 
   let list = adminState.currentInnovations.slice();
 
+  // Role-scoped queues
+  const actor = (typeof window !== "undefined" && window.CURRENT_USER) ? window.CURRENT_USER : null;
+  if (actor) {
+    const role = (actor.role || "").toLowerCase();
+    if (role === "sector_desk" || role === "sector desk") {
+      const deskSector = actor.sector || actor.profile?.sector || "";
+      list = list.filter(i => {
+        if (deskSector && i.sector !== deskSector) return false;
+        const s = (i.adminStatus || "submitted").toLowerCase();
+        // Desk sees their sector at submitted, sector_review, protected (to publish)
+        return ["submitted", "sector_review", "protected", "regulatory_review"].includes(s)
+          || s === "published";
+      });
+    } else if (role === "regulatory" || role === "regulatory body" || role === "regulator") {
+      list = list.filter(i => {
+        const s = (i.adminStatus || "").toLowerCase();
+        return s === "regulatory_review" || s === "protected";
+      });
+    }
+    // Super Admin / other admins see everything
+  }
+
   const q = adminState.submissionsQuery.toLowerCase().trim();
   if (q) {
     list = list.filter(i =>
@@ -363,35 +390,77 @@ async function openManageSubmissionModal(id) {
     return;
   }
 
-  const currentStatus = item.adminStatus || item.status || "submitted";
-  // Full government pipeline + legacy moderation states
-  const allowedStatuses = [
-    "submitted",
-    "sector_review",
-    "regulatory_review",
-    "protected",
-    "published",
-    "disputed",
-    "archived",
-    "rejected"
-  ];
+  const currentStatus = (item.adminStatus || item.status || "submitted").toLowerCase();
+  // Who is acting? Prefer window.CURRENT_USER if exposed by app.js
+  const actor = (typeof window !== "undefined" && window.CURRENT_USER) ? window.CURRENT_USER : null;
+  const actorEmail = (actor?.email || "").toLowerCase();
+  const actorRole = (actor?.role || "").toLowerCase();
+  const isSuper = actorEmail === adminState.superAdminEmail.toLowerCase()
+    || actorRole === "super_admin" || actorRole === "super admin";
+  const isDesk = actorRole === "sector_desk" || actorRole === "sector desk";
+  const isRegulator = actorRole === "regulatory" || actorRole === "regulatory body" || actorRole === "regulator";
+
+  // Pipeline stages shown for reference
+  const pipelineStages = RESEARCH_PIPELINE;
+  const stageIndex = pipelineStages.indexOf(currentStatus);
+
+  // Action buttons available for this actor + current stage
+  let pipelineActionsHtml = "";
+  if (isDesk || isSuper) {
+    if (currentStatus === "submitted") {
+      pipelineActionsHtml += `<button class="btn btn-sm btn-black" id="m-start-review" type="button">Start sector review</button>`;
+    }
+    if (currentStatus === "submitted" || currentStatus === "sector_review") {
+      pipelineActionsHtml += `<button class="btn btn-sm btn-red" id="m-forward-reg" type="button">Forward to Regulatory</button>`;
+    }
+    // Only Sector Desk may publish (Super Admin must NOT publish)
+    if (currentStatus === "protected" && isDesk) {
+      pipelineActionsHtml += `<button class="btn btn-sm" id="m-publish" type="button" style="background:var(--gold);color:var(--charcoal);font-weight:800;">📢 Publish for public</button>`;
+    }
+    if (currentStatus === "protected" && isSuper) {
+      pipelineActionsHtml += `<p style="font-size:12px;color:var(--ink-faint);margin:0;">Super Admin can view but cannot publish. Sector Desk must publish.</p>`;
+    }
+  }
+  if (isRegulator || isSuper) {
+    if (currentStatus === "regulatory_review") {
+      pipelineActionsHtml += `<button class="btn btn-sm" id="m-protect" type="button" style="background:#1e3a0f;color:#fff;">🛡️ Confirm ownership & protect</button>`;
+    }
+  }
 
   const html = `
     <h3>Manage submission</h3>
     <p style="color:var(--ink-soft); font-size:13px; margin-bottom:16px;">
       ${esc(item.title)} — <strong>${esc(item.author)}</strong> (${esc(item.university)})
+      <br/><span style="font-size:12px;">Sector: ${esc(item.sector || "—")} · TRL ${item.trl || "?"}</span>
     </p>
 
-    <div class="section-label">Status</div>
-    <div class="role-cards" style="grid-template-columns: repeat(3,1fr);">
-      ${allowedStatuses.map(s => `
-        <div class="role-card ${currentStatus === s ? "selected" : ""}" data-status="${s}" style="text-align:center;">
-          <div class="role-name" style="font-size:12px;">${s.charAt(0).toUpperCase() + s.slice(1)}</div>
-        </div>
-      `).join("")}
+    <div class="section-label">Research pipeline</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+      ${pipelineStages.map((s, i) => {
+        const active = s === currentStatus;
+        const done = stageIndex >= 0 && i < stageIndex;
+        const style = active
+          ? "background:var(--charcoal);color:var(--gold);font-weight:800;"
+          : done
+            ? "background:#E8F3E3;color:#1e3a0f;"
+            : "background:#EEE;color:#777;";
+        return `<span class="pill" style="${style} font-size:11px;">${i + 1}. ${s.replace(/_/g, " ")}</span>`;
+      }).join("")}
     </div>
 
-    <div class="section-label" style="margin-top:20px;">Promotions</div>
+    ${pipelineActionsHtml ? `
+      <div class="section-label">Pipeline actions</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        ${pipelineActionsHtml}
+      </div>
+    ` : `
+      <div class="alert alert-info" style="margin-bottom:14px; font-size:13px;">
+        No pipeline actions available for your role at this stage.
+        Current status: <strong>${esc(currentStatus)}</strong>
+      </div>
+    `}
+
+    <div class="section-label">Promotions (homepage)</div>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
       <button class="btn btn-sm ${item.featured ? "btn-black" : "btn-outline"}" id="m-toggle-featured" type="button">
         ${item.featured ? "⭐ Featured" : "☆ Feature"}
@@ -401,27 +470,77 @@ async function openManageSubmissionModal(id) {
       </button>
     </div>
 
-    <div class="section-label">Private admin notes (only you see this)</div>
-    <textarea id="m-notes" style="min-height:100px;" placeholder="Internal notes...">${esc(item.adminNotes || "")}</textarea>
+    <div class="section-label">Private admin notes</div>
+    <textarea id="m-notes" style="min-height:80px;" placeholder="Internal notes...">${esc(item.adminNotes || "")}</textarea>
 
     <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-black" id="m-cancel" style="flex:1;" type="button">Cancel</button>
-      <button class="btn btn-red" id="m-delete" style="flex:1;" type="button">Delete submission</button>
-      <button class="btn" id="m-save" style="flex:2;" type="button">Save changes</button>
+      <button class="btn btn-black" id="m-cancel" style="flex:1;" type="button">Close</button>
+      ${(isSuper || isDesk) ? `<button class="btn btn-red" id="m-delete" style="flex:1;" type="button">Delete</button>` : ""}
+      <button class="btn" id="m-save-notes" style="flex:2;" type="button">Save notes</button>
     </div>
   `;
 
   openModalSafe(html);
 
-  let chosenStatus = currentStatus;
-  document.querySelectorAll("#modal-content [data-status]").forEach(card => {
-    card.addEventListener("click", () => {
-      document.querySelectorAll("#modal-content [data-status]").forEach(c => c.classList.remove("selected"));
-      card.classList.add("selected");
-      chosenStatus = card.dataset.status;
-    });
+  // --- Pipeline action handlers ---
+  document.getElementById("m-start-review")?.addEventListener("click", async () => {
+    try {
+      await advanceToSectorReview(id, actorEmail);
+      item.adminStatus = "sector_review";
+      closeModalSafe();
+      flash("Moved to sector review");
+      renderAdminDashboard();
+    } catch (err) {
+      console.error(err);
+      flash("Failed: " + (err.message || "error"));
+    }
   });
 
+  document.getElementById("m-forward-reg")?.addEventListener("click", async () => {
+    const notes = prompt("Optional notes for the Regulatory Body:", item.sectorDeskNotes || "") || "";
+    try {
+      await forwardToRegulatory(id, actorEmail, notes);
+      item.adminStatus = "regulatory_review";
+      closeModalSafe();
+      flash("Forwarded to Regulatory Body");
+      renderAdminDashboard();
+    } catch (err) {
+      console.error(err);
+      flash("Failed: " + (err.message || "error"));
+    }
+  });
+
+  document.getElementById("m-protect")?.addEventListener("click", async () => {
+    if (!confirm("Confirm ownership and issue protection certificate to the researcher?")) return;
+    const org = actor?.organisation || actor?.profile?.organisation || "Regulatory Body";
+    try {
+      await markProtected(id, actorEmail, org);
+      item.adminStatus = "protected";
+      closeModalSafe();
+      flash("Protected — researcher notified & certificate issued");
+      renderAdminDashboard();
+    } catch (err) {
+      console.error(err);
+      flash("Failed: " + (err.message || "error"));
+    }
+  });
+
+  document.getElementById("m-publish")?.addEventListener("click", async () => {
+    if (!confirm("Publish this protected research for public / approved investors?")) return;
+    try {
+      await publishInnovation(id, actorEmail);
+      item.adminStatus = "published";
+      item.visibility = "public";
+      closeModalSafe();
+      flash("Published — now visible publicly");
+      renderAdminDashboard();
+    } catch (err) {
+      console.error(err);
+      flash("Failed: " + (err.message || "error"));
+    }
+  });
+
+  // --- Feature / editor pick ---
   document.getElementById("m-toggle-featured")?.addEventListener("click", async () => {
     const newVal = !item.featured;
     try {
@@ -460,20 +579,19 @@ async function openManageSubmissionModal(id) {
       await deleteInnovation(id);
       closeModalSafe();
       flash("Deleted");
+      renderAdminDashboard();
     } catch (err) {
       console.error(err);
       flash("Delete failed");
     }
   });
 
-  document.getElementById("m-save")?.addEventListener("click", async () => {
+  document.getElementById("m-save-notes")?.addEventListener("click", async () => {
     try {
-      await setAdminStatus(id, chosenStatus);
       await setAdminNotes(id, document.getElementById("m-notes").value);
-      item.adminStatus = chosenStatus;
       item.adminNotes = document.getElementById("m-notes").value;
       closeModalSafe();
-      flash("Saved");
+      flash("Notes saved");
     } catch (err) {
       console.error(err);
       flash("Save failed");
