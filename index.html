@@ -580,16 +580,32 @@
     .card .footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--ink-faint); border-top: 1px solid var(--line); padding-top: 12px; }
     .hash { font-family: monospace; font-size: 10px; color: var(--ink-faint); word-break: break-all; }
 
-    /* ===== HERO WITH NEW SCIENTIFIC VISUAL ===== */
+    /* ===== HERO — FULL UGANDA FLAG BACKGROUND ===== */
     .landing-hero {
-      background: linear-gradient(165deg, #FFFDF5 0%, #FFF8E0 40%, #FFF0C8 100%);
-      color: var(--ink);
+      background:
+        linear-gradient(180deg,
+          rgba(0,0,0,0.78) 0%,
+          rgba(0,0,0,0.58) 40%,
+          rgba(0,0,0,0.65) 75%,
+          rgba(0,0,0,0.82) 100%),
+        url('flag.jpg') center center / cover no-repeat;
+      color: #FFFFFF;
       padding: 0 0 56px;
       position: relative;
       overflow: hidden;
       border-bottom: 6px solid var(--gold);
     }
-    .landing-hero::before,
+    .landing-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg,
+        rgba(0,0,0,0.55) 0%,
+        rgba(0,0,0,0.22) 50%,
+        rgba(0,0,0,0.18) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
     .landing-hero::after { display: none; }
 
     /* ===== GOVERNMENT TOP BAR ===== */
@@ -643,14 +659,16 @@
 
     /* ===== GOVERNMENT SYMBOLS CARD ===== */
     .gov-symbols-card {
-      background: #FFFFFF;
+      background: rgba(255,255,255,0.96);
       border: 3px solid var(--gold);
       border-radius: 16px;
       padding: 28px 24px 22px;
       text-align: center;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.14);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
       max-width: 380px;
       width: 100%;
+      position: relative;
+      z-index: 2;
     }
     .gov-emblem-large {
       width: 180px;
@@ -700,6 +718,10 @@
       gap: 40px;
       padding: 48px 18px 0;
     }
+    .landing-hero-text {
+      position: relative;
+      z-index: 2;
+    }
 
     .hero-science-visual {
       display: flex;
@@ -709,21 +731,22 @@
       min-height: 340px;
     }
     .science-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border: 2px solid rgba(252, 220, 4, 0.5);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(14px);
+      border: 3px solid var(--gold);
       border-radius: var(--radius-xl);
       padding: 32px 26px;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       position: relative;
+      z-index: 2;
       overflow: hidden;
-      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.6);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
       transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
     }
     .science-card:hover {
-      border-color: var(--gold);
-      box-shadow: var(--shadow-xl), 0 0 40px rgba(245,183,0,0.25);
+      border-color: #FFE033;
+      box-shadow: 0 20px 56px rgba(0,0,0,0.5), 0 0 40px rgba(252,220,4,0.3);
       transform: translateY(-4px);
     }
     .science-card::before {
@@ -845,42 +868,47 @@
 
     .identity-banner {
       display: block;
-      background: linear-gradient(90deg, rgba(245,183,0,0.18) 0%, rgba(200,16,46,0.08) 100%);
-      border: 1px solid rgba(245,183,0,0.5);
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(252,220,4,0.55);
       border-left: 5px solid var(--gold);
       border-radius: var(--radius-md);
       padding: 16px 20px;
       margin-bottom: 24px;
+      backdrop-filter: blur(6px);
       transition: border-color var(--transition-base), background var(--transition-base);
     }
     .identity-banner:hover {
       border-color: var(--gold);
-      background: linear-gradient(90deg, rgba(245,183,0,0.28) 0%, rgba(200,16,46,0.12) 100%);
+      background: rgba(0,0,0,0.55);
     }
     .identity-banner .identity-label {
       display: block; font-size: 10px; letter-spacing: 2.5px;
-      text-transform: uppercase; color: var(--flag-red); font-weight: 800; margin-bottom: 8px;
+      text-transform: uppercase; color: var(--gold); font-weight: 800; margin-bottom: 8px;
     }
     .identity-banner .identity-text {
       display: block; font-size: 17px; line-height: 1.5;
-      color: var(--ink); font-weight: 800; letter-spacing: -0.2px;
+      color: #FFFFFF; font-weight: 800; letter-spacing: -0.2px;
     }
-    .identity-banner .identity-text em { color: var(--flag-red); font-style: normal; }
+    .identity-banner .identity-text em { color: var(--gold); font-style: normal; }
 
-    .landing-h1 { font-size: 48px; font-weight: 900; line-height: 1.08; margin-bottom: 18px; letter-spacing: -1.2px; color: var(--ink); }
+    .landing-h1 { font-size: 48px; font-weight: 900; line-height: 1.08; margin-bottom: 18px; letter-spacing: -1.2px; color: #FFFFFF; }
     .landing-h1 .scipool-brand {
       display: block;
-      color: var(--charcoal);
+      color: #FFFFFF;
       font-size: 60px;
       letter-spacing: -2.8px;
       margin-bottom: 12px;
-      text-shadow: none;
+      text-shadow: 0 3px 18px rgba(0,0,0,0.55);
     }
     .landing-h1 .scipool-tagline {
-      display: block; font-size: 22px; color: var(--ink-soft);
-      font-weight: 700; margin-bottom: 22px; letter-spacing: -0.4px; line-height: 1.4;
+      display: block; font-size: 20px; color: #F5E8B8;
+      font-weight: 700; margin-bottom: 22px; letter-spacing: -0.3px; line-height: 1.4;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
     }
-    .landing-sub { font-size: 15px; color: var(--ink-soft); line-height: 1.8; margin-bottom: 32px; max-width: 580px; }
+    .landing-sub {
+      font-size: 15px; color: #F0E6C8; line-height: 1.8; margin-bottom: 32px; max-width: 580px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
     .landing-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
     .btn-hero {
       padding: 16px 32px; border-radius: 10px; font-size: 14px;
@@ -894,8 +922,8 @@
     }
     .btn-hero.primary {
       background: var(--gold);
-      color: var(--charcoal);
-      box-shadow: 0 4px 16px rgba(245,183,0,0.3);
+      color: #000000;
+      box-shadow: 0 4px 18px rgba(252,220,4,0.45);
     }
     .btn-hero.primary::before {
       content: '';
@@ -904,43 +932,44 @@
       left: -100%;
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
       transition: left 0.5s;
     }
     .btn-hero.primary:hover {
-      background: var(--gold-deep);
+      background: #FFE033;
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(245,183,0,0.45);
+      box-shadow: 0 8px 28px rgba(252,220,4,0.55);
     }
     .btn-hero.primary:hover::before {
       left: 100%;
     }
     .btn-hero.secondary {
-      background: transparent;
-      color: var(--charcoal);
-      border: 2px solid var(--charcoal);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      border: 2px solid rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
     }
     .btn-hero.secondary:hover {
-      background: var(--charcoal);
-      color: var(--white);
-      border-color: var(--charcoal);
+      background: #FFFFFF;
+      color: #000000;
+      border-color: #FFFFFF;
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
     .btn-hero.red {
       background: var(--flag-red);
-      color: var(--white);
-      box-shadow: 0 4px 16px rgba(200,16,46,0.3);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(217,0,0,0.4);
     }
     .btn-hero.red:hover {
-      background: var(--flag-red-deep);
+      background: #FF1A1A;
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(200,16,46,0.45);
+      box-shadow: 0 8px 24px rgba(217,0,0,0.5);
     }
 
     /* ===== COLORED SNAPSHOT SECTION ===== */
     .snapshot-strip {
-      background: linear-gradient(135deg, #000000 0%, #111111 50%, #000000 100%);
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF8E0 40%, #FFF0C8 100%);
       padding: 40px 18px;
       border-top: 4px solid var(--gold);
       border-bottom: 4px solid var(--flag-red);
@@ -952,10 +981,10 @@
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
       background:
-        radial-gradient(circle at 10% 15%, rgba(245,183,0,0.16) 0%, transparent 45%),
-        radial-gradient(circle at 90% 20%, rgba(200,16,46,0.18) 0%, transparent 45%),
-        radial-gradient(circle at 20% 85%, rgba(200,16,46,0.14) 0%, transparent 45%),
-        radial-gradient(circle at 85% 90%, rgba(245,183,0,0.14) 0%, transparent 45%);
+        radial-gradient(circle at 10% 15%, rgba(252,220,4,0.22) 0%, transparent 45%),
+        radial-gradient(circle at 90% 20%, rgba(217,0,0,0.10) 0%, transparent 45%),
+        radial-gradient(circle at 20% 85%, rgba(217,0,0,0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(252,220,4,0.18) 0%, transparent 45%);
       pointer-events: none;
       z-index: 0;
     }
@@ -967,8 +996,8 @@
         45deg,
         transparent 0px,
         transparent 12px,
-        rgba(255,255,255,0.018) 12px,
-        rgba(255,255,255,0.018) 14px
+        rgba(0,0,0,0.015) 12px,
+        rgba(0,0,0,0.015) 14px
       );
       pointer-events: none;
       z-index: 0;
@@ -981,25 +1010,25 @@
       margin: 0 auto 30px;
       text-align: center;
       padding-bottom: 22px;
-      border-bottom: 1px dashed rgba(245,183,0,0.35);
+      border-bottom: 1px dashed rgba(0,0,0,0.12);
     }
     .snapshot-heading .snap-title {
       font-size: 10px;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--flag-red);
       font-weight: 800;
       margin-bottom: 12px;
     }
     .snapshot-heading .snap-identity {
       font-size: 17px;
       font-weight: 800;
-      color: var(--white);
+      color: var(--ink);
       line-height: 1.5;
       letter-spacing: -0.2px;
     }
     .snapshot-heading .snap-identity em {
-      color: var(--gold);
+      color: var(--flag-red);
       font-style: normal;
     }
 
@@ -1015,14 +1044,13 @@
     }
 
     .snap {
-      color: var(--white);
-      background: rgba(255,255,255,0.07);
+      color: var(--ink);
+      background: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 24px 16px 22px;
-      border: 1px solid rgba(245,183,0,0.22);
-      backdrop-filter: blur(2px);
+      border: 1px solid rgba(0,0,0,0.08);
       transition: transform var(--transition-base), background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
       position: relative;
       overflow: hidden;
     }
@@ -1040,9 +1068,9 @@
     }
     .snap:hover {
       transform: translateY(-6px);
-      background: rgba(255,255,255,0.13);
-      border-color: rgba(245,183,0,0.6);
-      box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+      background: #FFFFFF;
+      border-color: rgba(252,220,4,0.55);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.12);
     }
     .snap:hover::before {
       transform: scaleX(1);
@@ -1050,15 +1078,15 @@
     .snap .num {
       font-size: 44px;
       font-weight: 900;
-      color: var(--gold);
+      color: var(--charcoal);
       line-height: 1;
       margin-bottom: 10px;
       letter-spacing: -1.5px;
-      text-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      text-shadow: none;
     }
     .snap .lbl {
       font-size: 10px;
-      color: #f0e2c5;
+      color: var(--ink-soft);
       text-transform: uppercase;
       letter-spacing: 1.8px;
       font-weight: 700;
@@ -1066,8 +1094,13 @@
 
     .snap:nth-child(1)::before { background: var(--gold); }
     .snap:nth-child(2)::before { background: var(--flag-red); }
-    .snap:nth-child(3)::before { background: #FFFFFF; }
+    .snap:nth-child(3)::before { background: var(--charcoal); }
     .snap:nth-child(4)::before { background: var(--gold); }
+
+    .snap:nth-child(1) .num { color: var(--gold-deep); }
+    .snap:nth-child(2) .num { color: var(--flag-red); }
+    .snap:nth-child(3) .num { color: var(--charcoal); }
+    .snap:nth-child(4) .num { color: var(--gold-deep); }
 
     .snap:nth-child(1) .num { color: var(--gold); }
     .snap:nth-child(2) .num { color: #FF8A9F; }
@@ -2208,23 +2241,28 @@
     .saved-banner strong { color: var(--flag-red); }
 
     footer {
-      background: var(--charcoal); color: #a89a85; padding: 40px 18px 100px;
-      text-align: center; font-size: 13px; border-top: 5px solid var(--flag-red);
+      background: var(--charcoal); color: #a89a85; padding: 22px 18px 90px;
+      text-align: center; font-size: 12px; border-top: 4px solid var(--flag-red);
     }
-    footer .flag-stripe { margin-bottom: 22px; }
+    footer .flag-stripe { margin-bottom: 14px; height: 4px; }
     footer strong { color: var(--gold); }
-    footer .footer-full-name { color: var(--white); font-weight: 900; font-size: 14px; }
-    footer .footer-brand { font-size: 26px; font-weight: 900; letter-spacing: -0.9px; color: var(--gold); margin-bottom: 12px; }
+    footer .footer-emblem {
+      width: 56px; height: auto; margin: 0 auto 10px; display: block;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    }
+    footer .footer-full-name { color: var(--white); font-weight: 900; font-size: 13px; margin-top: 4px; }
+    footer .footer-brand { font-size: 20px; font-weight: 900; letter-spacing: -0.6px; color: var(--gold); margin-bottom: 6px; }
     footer .footer-brand .pool { color: var(--white); }
     footer .footer-brand .ug { color: var(--flag-red); }
     footer .footer-identity {
-      display: inline-block; margin: 14px auto; padding: 12px 20px;
+      display: inline-block; margin: 10px auto 6px; padding: 8px 16px;
       background: rgba(245,183,0,0.1); border: 1px solid rgba(245,183,0,0.3);
-      border-radius: 20px; color: var(--white);
-      font-size: 12px; font-weight: 700; line-height: 1.55;
+      border-radius: 16px; color: var(--white);
+      font-size: 11px; font-weight: 700; line-height: 1.45;
       letter-spacing: -0.1px; max-width: 100%;
     }
     footer .footer-identity em { color: var(--gold); font-style: normal; }
+    footer .footer-copy { margin-top: 8px; font-size: 10px; color: #8a7e6e; }
 
     .badge-trl { display: inline-block; background: var(--charcoal); color: var(--gold); font-size: 10px; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
     .empty { text-align: center; padding: 48px 24px; color: var(--ink-faint); }
@@ -2990,17 +3028,14 @@
 <main>
 
   <section class="view active" id="view-home-public">
-    <!-- ===== GOVERNMENT HERO ===== -->
+    <!-- ===== GOVERNMENT HERO (flag background + scientific visual) ===== -->
     <div class="landing-hero gov-hero">
-      <!-- Official top bar with emblem + flag -->
       <div class="gov-top-bar">
         <div class="gov-top-inner">
-          <img src="emblem.png" alt="Coat of Arms of Uganda" class="gov-top-emblem" />
-          <div class="gov-top-text">
+          <div class="gov-top-text" style="width:100%;">
             <span class="gov-country">THE REPUBLIC OF UGANDA</span>
-            <span class="gov-motto">For God and My Country</span>
+            <span class="gov-motto">For God and My Country · Science, Technology &amp; Innovation Office of the President</span>
           </div>
-          <img src="flag.jpg" alt="Flag of Uganda" class="gov-top-flag" />
         </div>
       </div>
 
@@ -3026,16 +3061,39 @@
           </div>
         </div>
 
-        <!-- Right: large emblem + flag -->
+        <!-- Right: scientific animations restored -->
         <div class="hero-science-visual">
-          <div class="gov-symbols-card">
-            <img src="emblem.png" alt="Coat of Arms of the Republic of Uganda" class="gov-emblem-large" />
-            <div class="gov-flag-wrap">
-              <img src="flag.jpg" alt="National Flag of Uganda" class="gov-flag-large" />
+          <div class="science-card">
+            <div class="science-orbit"></div>
+            <div class="science-emoji-row">
+              <span class="science-emoji" title="Microscope">🔬</span>
+              <span class="science-emoji" title="DNA">🧬</span>
+              <span class="science-emoji" title="Test tube">🧪</span>
+              <span class="science-emoji" title="Atom">⚛️</span>
             </div>
-            <div class="gov-symbols-caption">
-              <strong>Republic of Uganda</strong>
-              <span>For God and My Country</span>
+            <div class="science-dna">
+              <svg viewBox="0 0 200 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="dnaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FCDC04"/>
+                    <stop offset="100%" stop-color="#D90000"/>
+                  </linearGradient>
+                </defs>
+                <path d="M20 40 C 40 10, 60 10, 80 40 C 100 70, 120 70, 140 40 C 160 10, 180 10, 200 40"
+                      stroke="url(#dnaGold)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.9"/>
+                <path d="M20 40 C 40 70, 60 70, 80 40 C 100 10, 120 10, 140 40 C 160 70, 180 70, 200 40"
+                      stroke="url(#dnaGold)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.6"/>
+                <line x1="35" y1="28" x2="35" y2="52" stroke="#FCDC04" stroke-width="1.6" opacity="0.5"/>
+                <line x1="65" y1="28" x2="65" y2="52" stroke="#D90000" stroke-width="1.6" opacity="0.5"/>
+                <line x1="95" y1="28" x2="95" y2="52" stroke="#FCDC04" stroke-width="1.6" opacity="0.5"/>
+                <line x1="125" y1="28" x2="125" y2="52" stroke="#D90000" stroke-width="1.6" opacity="0.5"/>
+                <line x1="155" y1="28" x2="155" y2="52" stroke="#FCDC04" stroke-width="1.6" opacity="0.5"/>
+                <line x1="185" y1="28" x2="185" y2="52" stroke="#D90000" stroke-width="1.6" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="science-caption">
+              <strong>Science &amp; Innovation</strong><br/>
+              Advancing Uganda's research
             </div>
           </div>
         </div>
@@ -3712,17 +3770,15 @@
 
 <footer>
   <div class="flag-stripe"></div>
-  <div style="margin: 0 auto 16px; max-width: 90px;">
-    <img src="emblem.png" alt="Coat of Arms of Uganda" style="width:100%; height:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));" />
-  </div>
+  <img src="emblem.png" alt="Coat of Arms of Uganda" class="footer-emblem" />
   <div class="footer-brand">Sci<span class="pool">Pool</span> <span class="ug">UG</span></div>
   <p class="footer-full-name">THE REPUBLIC OF UGANDA</p>
-  <p style="margin-top:6px;">Science, Technology and Innovation Office of the President</p>
-  <p style="margin-top:4px;">Inter University Young Scientists Consortium (IUYSC)</p>
+  <p style="margin-top:3px;">Science, Technology and Innovation Office of the President</p>
+  <p style="margin-top:2px;">Inter University Young Scientists Consortium (IUYSC)</p>
   <div class="footer-identity">
     The national <em>data, research and project</em> repository for <em>young scientific talents</em>.
   </div>
-  <p style="margin-top:14px; font-size:11px;">© 2026 Government of Uganda · For God and My Country</p>
+  <p class="footer-copy">© 2026 Government of Uganda · For God and My Country</p>
 </footer>
 
 <script type="module" src="/src/main.js"></script>
