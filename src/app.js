@@ -50,7 +50,9 @@ const SECTOR_ICONS = {
   "Robotics and Automation": "🤖",
   "ICT and Artificial Intelligence": "💻",
   "Environmental Technologies": "🌍",
-  "Construction and Transport Tech": "🏗️"
+  "Construction and Transport Tech": "🏗️",
+  "Defence, Security and Public Safety Research": "🛡️",
+  "Financial Technology and Economic Innovation": "💰"
 };
 
 const TRL_LABELS = {
@@ -181,23 +183,68 @@ function fileToBase64(file) {
   });
 }
 
+/** True for the hard-coded Super Admin (admin@gmail.com) or role super_admin */
+function isSuperAdminUser(user) {
+  if (!user) return false;
+  const email = (user.email || "").toLowerCase();
+  if (email === "admin@gmail.com") return true;
+  if (user.role === "super_admin" || user.role === "Super Admin") return true;
+  if (window.SCIPOOL && typeof window.SCIPOOL.isSuperAdmin === "function") {
+    try { return window.SCIPOOL.isSuperAdmin(user); } catch (_) {}
+  }
+  return false;
+}
+
+/** True if Super Admin or admin.js reports isAdmin */
+function userIsAdmin(user) {
+  if (!user) return false;
+  if (isSuperAdminUser(user)) return true;
+  try { return typeof isAdmin === "function" && isAdmin(user); } catch (_) { return false; }
+}
+
 function canAccess(view) {
   const allowed = VIEW_PERMISSIONS[view];
   if (!allowed) return false;
   if (allowed.length === 0) return true;
   if (!CURRENT_USER) return false;
-  // Admin bypasses role restriction
-  if (view === "admin" && isAdmin(CURRENT_USER)) return true;
+  // Super Admin and platform admins can open every restricted view
+  if (userIsAdmin(CURRENT_USER)) return true;
   return allowed.includes(CURRENT_USER.role);
 }
 
 function applyBodyRoleClasses() {
   document.body.classList.toggle("logged-in", !!CURRENT_USER);
-  document.body.classList.remove("role-chapter", "role-government", "role-admin");
-  if (CURRENT_USER) {
-    if (CURRENT_USER.role === "University Chapter") document.body.classList.add("role-chapter");
-    if (CURRENT_USER.role === "Government / Policy") document.body.classList.add("role-government");
-    if (isAdmin(CURRENT_USER)) document.body.classList.add("role-admin");
+  document.body.classList.remove(
+    "role-chapter",
+    "role-government",
+    "role-admin",
+    "role-super-admin",
+    "role-investor"
+  );
+  if (!CURRENT_USER) return;
+
+  if (CURRENT_USER.role === "University Chapter") {
+    document.body.classList.add("role-chapter");
+  }
+  if (
+    CURRENT_USER.role === "Government / Policy" ||
+    CURRENT_USER.role === "government"
+  ) {
+    document.body.classList.add("role-government");
+  }
+  if (
+    CURRENT_USER.role === "Industry / Investor" ||
+    CURRENT_USER.role === "investor"
+  ) {
+    document.body.classList.add("role-investor");
+  }
+
+  // Admin / Super Admin — drives visibility of Admin + Chapters nav items in CSS
+  if (userIsAdmin(CURRENT_USER)) {
+    document.body.classList.add("role-admin");
+    if (isSuperAdminUser(CURRENT_USER)) {
+      document.body.classList.add("role-super-admin");
+    }
   }
 }
 
@@ -344,16 +391,23 @@ function updateAuthUI() {
     const ddEmail = document.getElementById("dd-email");
     if (ddAv) ddAv.innerHTML = avatarHTML;
     if (ddName) ddName.textContent = CURRENT_USER.name;
-    if (ddRole) ddRole.textContent = isAdmin(CURRENT_USER) ? CURRENT_USER.role + " · Admin" : CURRENT_USER.role;
+    if (ddRole) {
+      if (isSuperAdminUser(CURRENT_USER)) ddRole.textContent = "Super Admin";
+      else if (userIsAdmin(CURRENT_USER)) ddRole.textContent = CURRENT_USER.role + " · Admin";
+      else ddRole.textContent = CURRENT_USER.role;
+    }
     if (ddEmail) ddEmail.textContent = CURRENT_USER.email;
     if (mobileAuthBlock) mobileAuthBlock.style.display = "none";
+    const roleLabel = isSuperAdminUser(CURRENT_USER)
+      ? "Super Admin"
+      : (escapeHtml(CURRENT_USER.role) + (userIsAdmin(CURRENT_USER) ? " · Admin" : ""));
     if (mobileUserContainer) mobileUserContainer.innerHTML = `
       <div class="mobile-user-section">
         <div class="mobile-user-header">
           <div class="m-avatar">${avatarHTML}</div>
           <div class="m-info">
             <div class="m-name">${escapeHtml(CURRENT_USER.name)}</div>
-            <div class="m-role">${escapeHtml(CURRENT_USER.role)}${isAdmin(CURRENT_USER) ? " · Admin" : ""}</div>
+            <div class="m-role">${roleLabel}</div>
             <div class="m-email">${escapeHtml(CURRENT_USER.email)}</div>
           </div>
         </div>
@@ -503,7 +557,7 @@ function renderDashboard() {
   const dashRole = document.getElementById("dash-role");
   const dashGreet = document.getElementById("dash-greeting");
   if (dashName) dashName.textContent = firstName;
-  if (dashRole) dashRole.textContent = isAdmin(CURRENT_USER) ? CURRENT_USER.role + " · Admin" : CURRENT_USER.role;
+  if (dashRole) dashRole.textContent = userIsAdmin(CURRENT_USER) ? CURRENT_USER.role + " · Admin" : CURRENT_USER.role;
 
   const greetings = {
     "Young Scientist": "Your research matters. Submit it to SciPool UG, protect it, and get discovered by investors and industry.",
@@ -561,7 +615,7 @@ function renderDashboard() {
 
   const actions = [];
   actions.push({ icon: "✉️", title: "Messages", desc: "Chat with other members", action: "goTo('messages')" });
-  if (isAdmin(CURRENT_USER)) {
+  if (userIsAdmin(CURRENT_USER)) {
     actions.push({ icon: "🛡️", title: "Admin dashboard", desc: "Manage submissions, researchers, featured items", action: "goTo('admin')" });
   }
   if (CURRENT_USER.role === "Young Scientist") {
@@ -1494,7 +1548,7 @@ function openProfile() {
       <div class="profile-avatar-display">${avatarHTML}</div>
       <div>
         <div style="font-weight: 900; font-size: 18px; color: var(--ink);">${escapeHtml(CURRENT_USER.name)}${verifiedBadge}${featuredBadge}</div>
-        <div style="font-size: 13px; color: var(--flag-red); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">${escapeHtml(CURRENT_USER.role)}${isAdmin(CURRENT_USER) ? " · Admin" : ""}</div>
+        <div style="font-size: 13px; color: var(--flag-red); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">${escapeHtml(CURRENT_USER.role)}${userIsAdmin(CURRENT_USER) ? " · Admin" : ""}</div>
       </div>
     </div>
     <div class="profile-section">
@@ -1841,7 +1895,7 @@ function applyUnreadBadge(total) {
    ============================================================ */
 
 function renderAdmin() {
-  if (!CURRENT_USER || !isAdmin(CURRENT_USER)) {
+  if (!CURRENT_USER || !userIsAdmin(CURRENT_USER)) {
     const el = document.getElementById("view-admin");
     if (el) el.innerHTML = `
       <div class="alert alert-warn" style="margin:20px;">
@@ -2304,7 +2358,7 @@ function openPostChallengeModal() {
     openAuthModal("signin");
     return;
   }
-  const canPost = CURRENT_USER.role === "Government / Policy" || CURRENT_USER.role === "Industry / Investor" || isAdmin(CURRENT_USER);
+  const canPost = CURRENT_USER.role === "Government / Policy" || CURRENT_USER.role === "Industry / Investor" || userIsAdmin(CURRENT_USER);
   if (!canPost) {
     openModal(`
       <h3>Not available for your role</h3>
