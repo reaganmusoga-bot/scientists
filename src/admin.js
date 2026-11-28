@@ -159,11 +159,11 @@ export function renderAdminDashboard() {
     </div>
 
     <div class="tab-switch" id="admin-tabs" style="flex-wrap:wrap;">
-      <button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">📋 Submissions</button>
-      <button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">👥 Researchers</button>
-      <button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">⭐ Featured</button>
-      <button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">✅ Approvals</button>
-      <button data-admin-tab="desks" class="${adminState.tab === "desks" ? "active" : ""}">🏛️ Sector desks & Regulators</button>
+      <button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">Submissions</button>
+      <button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">Researchers</button>
+      <button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">Featured</button>
+      <button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">Approvals</button>
+      <button data-admin-tab="desks" class="${adminState.tab === "desks" ? "active" : ""}">Sector desks & Regulators</button>
     </div>
 
     <div id="admin-tab-content"></div>
@@ -314,7 +314,7 @@ function paintSubmissionRows() {
     <tr data-id="${i.id}">
       <td>
         <button class="btn-tiny ${i.featured ? "yellow" : "outline"}" data-act="toggle-feature" data-id="${i.id}" type="button">
-          ${i.featured ? "⭐ On" : "☆ Off"}
+          ${i.featured ? "On" : "Off"}
         </button>
       </td>
       <td>
@@ -344,7 +344,7 @@ function paintSubmissionRows() {
         item.featured = newVal;
         btn.classList.toggle("yellow", newVal);
         btn.classList.toggle("outline", !newVal);
-        btn.textContent = newVal ? "⭐ On" : "☆ Off";
+        btn.textContent = newVal ? "On" : "Off";
         try {
           await setFeatured(id, newVal);
           flash(newVal ? "Featured" : "Unfeatured");
@@ -353,7 +353,7 @@ function paintSubmissionRows() {
           item.featured = !newVal;
           btn.classList.toggle("yellow", !newVal);
           btn.classList.toggle("outline", newVal);
-          btn.textContent = !newVal ? "⭐ On" : "☆ Off";
+          btn.textContent = !newVal ? "On" : "Off";
           flash("Update failed");
         }
       } else if (act === "view") {
@@ -415,7 +415,7 @@ async function openManageSubmissionModal(id) {
     }
     // Only Sector Desk may publish (Super Admin must NOT publish)
     if (currentStatus === "protected" && isDesk) {
-      pipelineActionsHtml += `<button class="btn btn-sm" id="m-publish" type="button" style="background:var(--gold);color:var(--charcoal);font-weight:800;">📢 Publish for public</button>`;
+      pipelineActionsHtml += `<button class="btn btn-sm" id="m-publish" type="button" style="background:var(--gold);color:var(--charcoal);font-weight:800;">Publish for public</button>`;
     }
     if (currentStatus === "protected" && isSuper) {
       pipelineActionsHtml += `<p style="font-size:12px;color:var(--ink-faint);margin:0;">Super Admin can view but cannot publish. Sector Desk must publish.</p>`;
@@ -423,7 +423,7 @@ async function openManageSubmissionModal(id) {
   }
   if (isRegulator || isSuper) {
     if (currentStatus === "regulatory_review") {
-      pipelineActionsHtml += `<button class="btn btn-sm" id="m-protect" type="button" style="background:#1e3a0f;color:#fff;">🛡️ Confirm ownership & protect</button>`;
+      pipelineActionsHtml += `<button class="btn btn-sm" id="m-protect" type="button" style="background:#1e3a0f;color:#fff;">Confirm ownership & protect</button>`;
     }
   }
 
@@ -463,10 +463,10 @@ async function openManageSubmissionModal(id) {
     <div class="section-label">Promotions (homepage)</div>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
       <button class="btn btn-sm ${item.featured ? "btn-black" : "btn-outline"}" id="m-toggle-featured" type="button">
-        ${item.featured ? "⭐ Featured" : "☆ Feature"}
+        ${item.featured ? "Featured" : "Feature"}
       </button>
       <button class="btn btn-sm ${item.editorPick ? "btn-black" : "btn-outline"}" id="m-toggle-editor" type="button">
-        ${item.editorPick ? "🏆 Editor's pick" : "🏆 Mark Editor's pick"}
+        ${item.editorPick ? "Editor's pick" : "Mark Editor's pick"}
       </button>
     </div>
 
@@ -548,7 +548,7 @@ async function openManageSubmissionModal(id) {
       item.featured = newVal;
       const btn = document.getElementById("m-toggle-featured");
       btn.className = `btn btn-sm ${newVal ? "btn-black" : "btn-outline"}`;
-      btn.textContent = newVal ? "⭐ Featured" : "☆ Feature";
+      btn.textContent = newVal ? "Featured" : "Feature";
       flash(newVal ? "Featured" : "Unfeatured");
     } catch (err) {
       console.error(err);
@@ -563,7 +563,7 @@ async function openManageSubmissionModal(id) {
       item.editorPick = newVal;
       const btn = document.getElementById("m-toggle-editor");
       btn.className = `btn btn-sm ${newVal ? "btn-black" : "btn-outline"}`;
-      btn.textContent = newVal ? "🏆 Editor's pick" : "🏆 Mark Editor's pick";
+      btn.textContent = newVal ? "Editor's pick" : "Mark Editor's pick";
       flash(newVal ? "Marked as Editor's pick" : "Removed");
     } catch (err) {
       console.error(err);
@@ -743,7 +743,7 @@ function paintResearcherRows() {
       <tr data-uid="${u.uid}">
         <td>
           <strong style="color:var(--ink);">${esc(u.name || "")}</strong>
-          ${u.featured ? '<span class="pill published" style="margin-left:6px; font-size:9px;">⭐</span>' : ""}
+          ${u.featured ? '<span class="pill published" style="margin-left:6px; font-size:9px;"></span>' : ""}
         </td>
         <td style="font-size:12px;">${esc(u.email || "")}</td>
         <td>${esc(u.role || "")}</td>
@@ -791,10 +791,10 @@ async function openManageUserModal(uid) {
     <div class="section-label">Account status</div>
     <div class="role-cards" style="grid-template-columns: repeat(2,1fr);">
       <div class="role-card ${user.verified ? "selected" : ""}" id="u-toggle-verified" style="text-align:center; cursor:pointer;">
-        <div class="role-name">${user.verified ? "✓ Verified" : "Verify account"}</div>
+        <div class="role-name">${user.verified ? "Verified" : "Verify account"}</div>
       </div>
       <div class="role-card ${user.featured ? "selected" : ""}" id="u-toggle-featured" style="text-align:center; cursor:pointer;">
-        <div class="role-name">${user.featured ? "⭐ Featured" : "Feature researcher"}</div>
+        <div class="role-name">${user.featured ? "Featured" : "Feature researcher"}</div>
       </div>
     </div>
 
@@ -819,10 +819,10 @@ async function openManageUserModal(uid) {
     <div class="section-label" style="margin-top:20px; color:var(--flag-red);">Danger zone</div>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn btn-red" id="u-delete-research" type="button" ${theirInnovations.length === 0 ? "disabled style='opacity:0.5;'" : ""}>
-        🗑️ Delete all research by this researcher (${theirInnovations.length})
+        Delete all research by this researcher (${theirInnovations.length})
       </button>
       <button class="btn ${user.suspended ? "btn-black" : "btn-red"}" id="u-suspend" type="button">
-        ${user.suspended ? "✓ Unsuspend account" : "🚫 Suspend account"}
+        ${user.suspended ? "Unsuspend account" : "Suspend account"}
       </button>
     </div>
 
@@ -840,7 +840,7 @@ async function openManageUserModal(uid) {
       user.verified = !user.verified;
       const el = document.getElementById("u-toggle-verified");
       el.classList.toggle("selected", user.verified);
-      el.querySelector(".role-name").textContent = user.verified ? "✓ Verified" : "Verify account";
+      el.querySelector(".role-name").textContent = user.verified ? "Verified" : "Verify account";
       paintResearcherRows();
       flash("Updated");
     } catch (err) {
@@ -855,7 +855,7 @@ async function openManageUserModal(uid) {
       user.featured = !user.featured;
       const el = document.getElementById("u-toggle-featured");
       el.classList.toggle("selected", user.featured);
-      el.querySelector(".role-name").textContent = user.featured ? "⭐ Featured" : "Feature researcher";
+      el.querySelector(".role-name").textContent = user.featured ? "Featured" : "Feature researcher";
       paintResearcherRows();
       flash("Updated");
     } catch (err) {
@@ -876,7 +876,7 @@ async function openManageUserModal(uid) {
       user.suspended = isSuspending;
       const btn = document.getElementById("u-suspend");
       btn.className = `btn ${isSuspending ? "btn-black" : "btn-red"}`;
-      btn.textContent = isSuspending ? "✓ Unsuspend account" : "🚫 Suspend account";
+      btn.textContent = isSuspending ? "Unsuspend account" : "Suspend account";
       paintResearcherRows();
       flash(isSuspending ? "Account suspended" : "Account reactivated");
     } catch (err) {
@@ -963,12 +963,12 @@ function renderFeaturedTab(el) {
     </div>
 
     <div class="section-header-row" style="margin-top:20px;">
-      <h3 class="section-title">⭐ Featured innovations (${featuredItems.length})</h3>
+      <h3 class="section-title">Featured innovations (${featuredItems.length})</h3>
     </div>
     ${renderFeaturedItemsList(featuredItems, "innovation")}
 
     <div class="section-header-row" style="margin-top:30px;">
-      <h3 class="section-title">🏆 Editor's picks (${editorPicks.length})</h3>
+      <h3 class="section-title">Editor's picks (${editorPicks.length})</h3>
     </div>
     ${renderFeaturedItemsList(editorPicks, "editor")}
 
