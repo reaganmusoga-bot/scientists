@@ -11,9 +11,48 @@ import {
   listAllUsersWithStats, deleteInnovation, listUsers
 } from "./data.js";
 import {
-  collection, query, where, getDocs, writeBatch, doc, updateDoc, serverTimestamp
+  collection, query, where, getDocs, writeBatch, doc, setDoc, updateDoc, serverTimestamp
 } from "firebase/firestore";
+import { initializeApp, getApp, getApps } from "firebase/app";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signOut as secondarySignOut
+} from "firebase/auth";
 import { db } from "./firebase.js";
+
+/* 12 official national sectors — one desk account each */
+export const SECTOR_DESKS = [
+  "Health and Pharmaceuticals",
+  "Medical Devices and Diagnostics",
+  "Biotechnology",
+  "Agriculture and Agro processing",
+  "Engineering and Manufacturing",
+  "Renewable Energy",
+  "Robotics and Automation",
+  "ICT and Artificial Intelligence",
+  "Environmental Technologies",
+  "Construction and Transport Tech",
+  "Defence, Security and Public Safety Research",
+  "Financial Technology and Economic Innovation"
+];
+
+/**
+ * Research lifecycle (government-controlled):
+ * 1. submitted          — researcher uploads; SHA-256 issued; only matching Sector Desk (+ Super Admin view)
+ * 2. sector_review      — Sector Desk reviewing
+ * 3. regulatory_review  — forwarded to Regulatory Body
+ * 4. protected          — Regulatory issued ownership certificate; researcher notified
+ * 5. published          — Sector Desk publishes for public / approved investors
+ * Super Admin may VIEW all unpublished stages but must NOT publish.
+ */
+export const RESEARCH_PIPELINE = [
+  "submitted",
+  "sector_review",
+  "regulatory_review",
+  "protected",
+  "published"
+];
 
 /* ============================================================
    STATE
@@ -114,11 +153,12 @@ export function renderAdminDashboard() {
       <p>Manage every submission, every researcher, and what gets featured on the homepage. Super Admin controls account approvals and sector desks.</p>
     </div>
 
-    <div class="tab-switch" id="admin-tabs">
+    <div class="tab-switch" id="admin-tabs" style="flex-wrap:wrap;">
       <button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">📋 Submissions</button>
       <button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">👥 Researchers</button>
       <button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">⭐ Featured</button>
       <button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">✅ Approvals</button>
+      <button data-admin-tab="desks" class="${adminState.tab === "desks" ? "active" : ""}">🏛️ Sector desks & Regulators</button>
     </div>
 
     <div id="admin-tab-content"></div>
@@ -135,6 +175,7 @@ export function renderAdminDashboard() {
   if (adminState.tab === "submissions") renderSubmissionsTab(content);
   else if (adminState.tab === "researchers") renderResearchersTab(content);
   else if (adminState.tab === "approvals") renderApprovalsTab(content);
+  else if (adminState.tab === "desks") renderDesksTab(content);
   else renderFeaturedTab(content);
 }
 
@@ -322,8 +363,18 @@ async function openManageSubmissionModal(id) {
     return;
   }
 
-  const currentStatus = item.adminStatus || "submitted";
-  const allowedStatuses = ["active", "pending", "submitted", "disputed", "archived", "rejected"];
+  const currentStatus = item.adminStatus || item.status || "submitted";
+  // Full government pipeline + legacy moderation states
+  const allowedStatuses = [
+    "submitted",
+    "sector_review",
+    "regulatory_review",
+    "protected",
+    "published",
+    "disputed",
+    "archived",
+    "rejected"
+  ];
 
   const html = `
     <h3>Manage submission</h3>
@@ -1043,4 +1094,259 @@ async function renderApprovalsTab(el) {
   });
 }
 
-console.log("SciPool: admin.js loaded (Super Admin = admin@gmail.com)");
+/* ============================================================
+   TAB 5: SECTOR DESKS & REGULATORS
+   Only Super Admin creates these accounts.
+   ============================================================ */
+
+function getSecondaryAuth() {
+  // Create users without switching the Super Admin session
+  const main = getApp();
+  let secondary = getApps().find(a => a.name === "Secondary");
+  if (!secondary) {
+    secondary = initializeApp(main.options, "Secondary");
+  }
+  return getAuth(secondary);
+}
+
+async function createStaffAccount({ email, password, name, role, sector, organisation }) {
+  const secondaryAuth = getSecondaryAuth();
+  const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+  const uid = cred.user.uid;
+
+  const payload = {
+    uid,
+    name,
+    email: email.toLowerCase().trim(),
+    role, // "sector_desk" | "regulatory"
+    sector: sector || null,
+    organisation: organisation || "",
+    profile: {
+      sector: sector || null,
+      organisation: organisation || "",
+      createdBySuperAdmin: true
+    },
+    status: "approved",
+    accountStatus: "approved",
+    verified: true,
+    staff: true,
+    joinedAt: serverTimestamp()
+  };
+
+  await setDoc(doc(db, "users", uid), payload);
+
+  try {
+    await secondarySignOut(secondaryAuth);
+  } catch (_) {}
+
+  return payload;
+}
+
+async function renderDesksTab(el) {
+  el.innerHTML = `<div style="padding:40px; text-align:center; color:var(--ink-faint);">Loading desk accounts…</div>`;
+
+  try {
+    if (!adminState.cachedUsers) {
+      adminState.cachedUsers = await listAllUsersWithStats();
+    }
+  } catch (e) {
+    el.innerHTML = `<div class="alert alert-warn">Could not load users: ${esc(e.message)}</div>`;
+    return;
+  }
+
+  const desks = (adminState.cachedUsers || []).filter(u =>
+    u.role === "sector_desk" || u.role === "Sector Desk"
+  );
+  const regulators = (adminState.cachedUsers || []).filter(u =>
+    u.role === "regulatory" || u.role === "Regulatory Body" || u.role === "regulator"
+  );
+
+  const coveredSectors = new Set(desks.map(d => d.sector || d.profile?.sector).filter(Boolean));
+  const missingSectors = SECTOR_DESKS.filter(s => !coveredSectors.has(s));
+
+  el.innerHTML = `
+    <div class="alert alert-info">
+      <strong>Government-controlled staffing.</strong> Only the Super Admin can create Sector Desk and Regulatory accounts.
+      Each of the 12 sectors should have one desk. Research is routed only to the matching sector desk, then to regulators for ownership protection, then back to the desk for public publishing.
+    </div>
+
+    <div class="dash-kpis" style="margin-bottom:18px;">
+      <div class="dash-kpi"><div class="k-lbl">Sector desks</div><div class="k-val">${desks.length} / 12</div></div>
+      <div class="dash-kpi black"><div class="k-lbl">Regulators</div><div class="k-val">${regulators.length}</div></div>
+      <div class="dash-kpi red"><div class="k-lbl">Sectors without desk</div><div class="k-val">${missingSectors.length}</div></div>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:22px;">
+      <button class="btn btn-red" id="btn-create-desk" type="button">+ Create Sector Desk account</button>
+      <button class="btn btn-black" id="btn-create-regulator" type="button">+ Create Regulatory account</button>
+    </div>
+
+    <div class="section-header-row">
+      <h3 class="section-title">Sector desk accounts</h3>
+    </div>
+    ${desks.length === 0
+      ? `<p style="color:var(--ink-faint); font-size:13px;">No sector desk accounts yet. Create one for each of the 12 sectors.</p>`
+      : `<div class="table-scroll"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Sector</th><th>Status</th></tr></thead>
+          <tbody>
+            ${desks.map(u => `
+              <tr>
+                <td><strong>${esc(u.name || "")}</strong></td>
+                <td style="font-size:12px;">${esc(u.email || "")}</td>
+                <td>${esc(u.sector || u.profile?.sector || "—")}</td>
+                <td><span class="pill" style="background:#E8F3E3;color:#1e3a0f;">Active</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>`
+    }
+
+    ${missingSectors.length ? `
+      <p style="margin-top:12px; font-size:13px; color:var(--ink-soft);">
+        <strong>Missing desks:</strong> ${missingSectors.map(s => esc(s)).join(" · ")}
+      </p>
+    ` : ""}
+
+    <div class="section-header-row" style="margin-top:28px;">
+      <h3 class="section-title">Regulatory body accounts</h3>
+    </div>
+    ${regulators.length === 0
+      ? `<p style="color:var(--ink-faint); font-size:13px;">No regulatory accounts yet.</p>`
+      : `<div class="table-scroll"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Organisation</th><th>Status</th></tr></thead>
+          <tbody>
+            ${regulators.map(u => `
+              <tr>
+                <td><strong>${esc(u.name || "")}</strong></td>
+                <td style="font-size:12px;">${esc(u.email || "")}</td>
+                <td>${esc(u.organisation || u.profile?.organisation || "—")}</td>
+                <td><span class="pill" style="background:#E8F3E3;color:#1e3a0f;">Active</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>`
+    }
+
+    <div class="section-header-row" style="margin-top:28px;">
+      <h3 class="section-title">Research pipeline (reminder)</h3>
+    </div>
+    <ol style="font-size:13px; line-height:1.7; color:var(--ink-soft); padding-left:18px;">
+      <li><strong>Submitted</strong> — researcher uploads; SHA-256 issued immediately. Visible only to the matching Sector Desk (Super Admin can view, cannot publish).</li>
+      <li><strong>Sector review</strong> — desk officers validate quality and relevance.</li>
+      <li><strong>Regulatory review</strong> — desk forwards to Regulatory Body for legal ownership confirmation.</li>
+      <li><strong>Protected</strong> — regulator issues ownership certificate; researcher is notified and can download it.</li>
+      <li><strong>Published</strong> — Sector Desk returns the protected research to public view. Only then can approved Investors / Government see and select it.</li>
+    </ol>
+  `;
+
+  document.getElementById("btn-create-desk")?.addEventListener("click", () => openCreateStaffModal("sector_desk"));
+  document.getElementById("btn-create-regulator")?.addEventListener("click", () => openCreateStaffModal("regulatory"));
+}
+
+function openCreateStaffModal(kind) {
+  const isDesk = kind === "sector_desk";
+  const title = isDesk ? "Create Sector Desk account" : "Create Regulatory Body account";
+
+  const sectorOptions = SECTOR_DESKS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+
+  openModalSafe(`
+    <h3>${title}</h3>
+    <div class="alert alert-info" style="margin-bottom:14px;">
+      ${isDesk
+        ? "This account will only receive research for its assigned sector."
+        : "This account reviews ownership and issues protection certificates."}
+      The officer can change their password after first login.
+    </div>
+    <form id="create-staff-form">
+      <div class="form-row">
+        <label>Full name <span class="req">*</span></label>
+        <input type="text" id="staff-name" required placeholder="e.g. Dr. Amina Nambi" />
+      </div>
+      <div class="form-row">
+        <label>Work email <span class="req">*</span></label>
+        <input type="email" id="staff-email" required placeholder="e.g. health.desk@gov.ug" />
+      </div>
+      <div class="form-row">
+        <label>Temporary password <span class="req">*</span></label>
+        <input type="text" id="staff-password" required minlength="6" placeholder="Min 6 characters — share securely" />
+      </div>
+      ${isDesk ? `
+        <div class="form-row">
+          <label>Sector desk <span class="req">*</span></label>
+          <select id="staff-sector" required>
+            <option value="">Select sector</option>
+            ${sectorOptions}
+          </select>
+        </div>
+      ` : `
+        <div class="form-row">
+          <label>Organisation / body <span class="req">*</span></label>
+          <input type="text" id="staff-org" required placeholder="e.g. Uganda Registration Services Bureau" />
+        </div>
+      `}
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button type="button" class="btn btn-black" id="staff-cancel" style="flex:1;">Cancel</button>
+        <button type="submit" class="btn btn-red" style="flex:2;">Create account</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById("staff-cancel")?.addEventListener("click", closeModalSafe);
+
+  document.getElementById("create-staff-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("staff-name").value.trim();
+    const email = document.getElementById("staff-email").value.trim().toLowerCase();
+    const password = document.getElementById("staff-password").value;
+    const sector = isDesk ? document.getElementById("staff-sector").value : null;
+    const organisation = isDesk ? "" : document.getElementById("staff-org").value.trim();
+
+    if (!name || !email || !password || password.length < 6) {
+      flash("Fill all required fields (password min 6 chars)");
+      return;
+    }
+    if (isDesk && !sector) {
+      flash("Select a sector");
+      return;
+    }
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating…";
+    }
+
+    try {
+      await createStaffAccount({
+        email,
+        password,
+        name,
+        role: isDesk ? "sector_desk" : "regulatory",
+        sector,
+        organisation
+      });
+      // refresh cache
+      try {
+        adminState.cachedUsers = await listAllUsersWithStats();
+      } catch (_) {
+        adminState.cachedUsers = (adminState.cachedUsers || []).concat([{
+          name, email, role: isDesk ? "sector_desk" : "regulatory", sector, organisation, verified: true
+        }]);
+      }
+      closeModalSafe();
+      flash(isDesk ? "Sector desk account created" : "Regulatory account created");
+      // re-render desks tab
+      const content = document.getElementById("admin-tab-content");
+      if (content && adminState.tab === "desks") renderDesksTab(content);
+    } catch (err) {
+      console.error(err);
+      flash(err.message || "Create failed");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create account";
+      }
+    }
+  });
+}
+
+console.log("SciPool: admin.js loaded (Super Admin = admin@gmail.com + Sector desks)");
