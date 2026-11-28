@@ -41,19 +41,20 @@ const UG_DISTRICTS = [
   "Other"
 ];
 
+/* Short institutional sector codes — no emoji */
 const SECTOR_ICONS = {
-  "Health and Pharmaceuticals": "💊",
-  "Medical Devices and Diagnostics": "🩺",
-  "Biotechnology": "🧬",
-  "Agriculture and Agro processing": "🌾",
-  "Engineering and Manufacturing": "⚙️",
-  "Renewable Energy": "☀️",
-  "Robotics and Automation": "🤖",
-  "ICT and Artificial Intelligence": "💻",
-  "Environmental Technologies": "🌍",
-  "Construction and Transport Tech": "🏗️",
-  "Defence, Security and Public Safety Research": "🛡️",
-  "Financial Technology and Economic Innovation": "💰"
+  "Health and Pharmaceuticals": "HEA",
+  "Medical Devices and Diagnostics": "MED",
+  "Biotechnology": "BIO",
+  "Agriculture and Agro processing": "AGR",
+  "Engineering and Manufacturing": "ENG",
+  "Renewable Energy": "ENE",
+  "Robotics and Automation": "ROB",
+  "ICT and Artificial Intelligence": "ICT",
+  "Environmental Technologies": "ENV",
+  "Construction and Transport Tech": "CON",
+  "Defence, Security and Public Safety Research": "DEF",
+  "Financial Technology and Economic Innovation": "FIN"
 };
 
 const TRL_LABELS = {
@@ -63,10 +64,10 @@ const TRL_LABELS = {
 };
 
 const ROLES = [
-  { id: "Young Scientist", icon: "🔬", desc: "Student or early career researcher with an innovation to protect." },
-  { id: "University Chapter", icon: "🎓", desc: "Representing a university IUYSC chapter or research office." },
-  { id: "Industry / Investor", icon: "🏭", desc: "Looking to license, fund or manufacture innovations." },
-  { id: "Government / Policy", icon: "🏛️", desc: "STI office, ministry, regulator or development partner." }
+  { id: "Young Scientist", icon: "", desc: "Student or early career researcher with an innovation to protect." },
+  { id: "University Chapter", icon: "", desc: "Representing a university IUYSC chapter or research office." },
+  { id: "Industry / Investor", icon: "", desc: "Looking to license, fund or manufacture innovations." },
+  { id: "Government / Policy", icon: "", desc: "STI office, ministry, regulator or development partner." }
 ];
 
 const VIEW_PERMISSIONS = {
@@ -455,12 +456,12 @@ function updateAuthUI() {
           </div>
         </div>
         <div class="mobile-user-actions">
-          <button type="button" onclick="closeMobileNav(); setTimeout(() => openProfile(), 200);"><span class="m-icon">👤</span>View Profile</button>
-          <button type="button" onclick="closeMobileNav(); setTimeout(() => openProfileEdit(), 200);"><span class="m-icon">✏️</span>Edit Profile</button>
-          <button type="button" onclick="closeMobileNav(); setTimeout(() => goTo('messages'), 200);"><span class="m-icon">✉️</span>Messages</button>
-          <button type="button" onclick="closeMobileNav(); setTimeout(() => { goTo('browse'); showSavedOnly(); }, 200);"><span class="m-icon">💾</span>My Shortlist</button>
-          <button type="button" class="danger" onclick="closeMobileNav(); setTimeout(() => openDeleteAccount(), 200);"><span class="m-icon">🗑️</span>Delete Account</button>
-          <button type="button" class="signout" onclick="closeMobileNav(); setTimeout(() => signOut(), 200);"><span class="m-icon">🚪</span>Sign Out</button>
+          <button type="button" onclick="closeMobileNav(); setTimeout(() => openProfile(), 200);">View Profile</button>
+          <button type="button" onclick="closeMobileNav(); setTimeout(() => openProfileEdit(), 200);">Edit Profile</button>
+          <button type="button" onclick="closeMobileNav(); setTimeout(() => goTo('messages'), 200);">Messages</button>
+          <button type="button" onclick="closeMobileNav(); setTimeout(() => { goTo('browse'); showSavedOnly(); }, 200);">My Shortlist</button>
+          <button type="button" class="danger" onclick="closeMobileNav(); setTimeout(() => openDeleteAccount(), 200);">Delete Account</button>
+          <button type="button" class="signout" onclick="closeMobileNav(); setTimeout(() => signOut(), 200);">Sign Out</button>
         </div>
       </div>
     `;
@@ -553,7 +554,7 @@ function renderSectorsLanding() {
     const count = counts[s] || 0;
     return `
       <div class="sector-card" onclick="browseBySector('${escapeHtml(s)}')">
-        <span class="sector-emoji">${SECTOR_ICONS[s]}</span>
+        <span class="sector-code">${SECTOR_ICONS[s]}</span>
         <div class="sector-name">${escapeHtml(s)}</div>
         <div class="sector-count">${count} innovation${count !== 1 ? "s" : ""}</div>
       </div>
@@ -571,7 +572,7 @@ function renderLandingPreview() {
   const el = document.getElementById("landing-preview");
   if (!el) return;
   el.innerHTML = preview.map(item => {
-    const ico = SECTOR_ICONS[item.sector] || "📌";
+    const ico = SECTOR_ICONS[item.sector] || "—";
     return `
       <div class="card" style="pointer-events: none;">
         <span class="tag yellow">${ico} ${escapeHtml(item.sector)}</span>
@@ -657,22 +658,22 @@ function renderDashboard() {
   }
 
   const actions = [];
-  actions.push({ icon: "✉️", title: "Messages", desc: "Chat with other members", action: "goTo('messages')" });
+  actions.push({ icon: "", title: "Messages", desc: "Chat with other members", action: "goTo('messages')" });
   if (userIsAdmin(CURRENT_USER)) {
-    actions.push({ icon: "🛡️", title: "Admin dashboard", desc: "Manage submissions, researchers, featured items", action: "goTo('admin')" });
+    actions.push({ icon: "", title: "Admin dashboard", desc: "Manage submissions, researchers, featured items", action: "goTo('admin')" });
   }
   if (CURRENT_USER.role === "Young Scientist") {
-    actions.push({ icon: "🔬", title: "Submit new research", desc: "Protect and publish your work", action: "goTo('submit')" });
-    actions.push({ icon: "🌐", title: "Browse the pool", desc: "See what peers are building", action: "goTo('browse')" });
+    actions.push({ icon: "", title: "Submit new research", desc: "Protect and publish your work", action: "goTo('submit')" });
+    actions.push({ icon: "", title: "Browse the pool", desc: "See what peers are building", action: "goTo('browse')" });
   } else if (CURRENT_USER.role === "University Chapter") {
-    actions.push({ icon: "🎓", title: "Chapter dashboard", desc: `${myUniItems} submission(s)`, action: "goTo('chapters')" });
-    actions.push({ icon: "🌐", title: "Browse the pool", desc: "See national innovations", action: "goTo('browse')" });
+    actions.push({ icon: "", title: "Chapter dashboard", desc: `${myUniItems} submission(s)`, action: "goTo('chapters')" });
+    actions.push({ icon: "", title: "Browse the pool", desc: "See national innovations", action: "goTo('browse')" });
   } else if (CURRENT_USER.role === "Industry / Investor") {
-    actions.push({ icon: "💰", title: "Investment ready", desc: `${investmentReady} at TRL 6+`, action: "browseState.trl='6'; goTo('browse')" });
-    actions.push({ icon: "🌐", title: "Browse all sectors", desc: "Explore the SciPool pipeline", action: "goTo('browse')" });
+    actions.push({ icon: "", title: "Investment ready", desc: `${investmentReady} at TRL 6+`, action: "browseState.trl='6'; goTo('browse')" });
+    actions.push({ icon: "", title: "Browse all sectors", desc: "Explore the SciPool pipeline", action: "goTo('browse')" });
   } else {
-    actions.push({ icon: "📊", title: "National analytics", desc: "View trends and reports", action: "goTo('admin')" });
-    actions.push({ icon: "🌐", title: "Browse the pool", desc: "All public research", action: "goTo('browse')" });
+    actions.push({ icon: "", title: "National analytics", desc: "View trends and reports", action: "goTo('admin')" });
+    actions.push({ icon: "", title: "Browse the pool", desc: "All public research", action: "goTo('browse')" });
   }
   const qaEl = document.getElementById("dash-quick-actions");
   if (qaEl) {
@@ -694,10 +695,10 @@ function renderDashboard() {
 function cardHTML(item) {
   const isProtected = item.visibility !== "public";
   const abstract = isProtected ? '<em style="color:var(--ink-faint);">Details protected.</em>' : escapeHtml(item.abstract || "");
-  const ico = SECTOR_ICONS[item.sector] || "📌";
+  const ico = SECTOR_ICONS[item.sector] || "—";
   const mediaCount = (item.media || []).length;
-  const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);font-size:9px;margin-left:6px;">⭐ Featured</span>' : "";
-  const editorBadge = item.editorPick ? '<span class="pill published" style="font-size:9px;margin-left:6px;">🏆 Editor pick</span>' : "";
+  const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);font-size:9px;margin-left:6px;">Featured</span>' : "";
+  const editorBadge = item.editorPick ? '<span class="pill published" style="font-size:9px;margin-left:6px;">Editor's pick</span>' : "";
   return `
     <div class="card">
       <span class="tag ${item.visibility === "public" ? "" : "yellow"}">${ico} ${escapeHtml(item.sector)}</span>
@@ -706,7 +707,7 @@ function cardHTML(item) {
       <div class="abstract">${abstract}</div>
       <div class="footer">
         <span class="badge-trl">TRL ${item.trl}</span>
-        <span>${mediaCount ? `📎 ${mediaCount} file(s)` : ""}</span>
+        <span>${mediaCount ? `${mediaCount} file(s)` : ""}</span>
       </div>
       <div style="margin-top:12px;">
         <button class="btn btn-sm" style="width:100%;" onclick="openDrawer('${item.id}')" type="button">View details</button>
@@ -726,7 +727,7 @@ function renderHome() {
   if (!el) return;
   el.innerHTML = ordered.length
     ? ordered.map(cardHTML).join("")
-    : '<div class="empty"><span class="icon">🔬</span><p>No innovations yet.</p></div>';
+    : '<div class="empty"><p>No innovations yet.</p></div>';
 
   renderFeaturedInnovators();
 }
@@ -753,7 +754,7 @@ function renderFeaturedInnovators() {
 
   strip.innerHTML = `
     <div class="section-header-row" style="margin-bottom:14px;">
-      <h3 class="section-title">⭐ Featured Innovators</h3>
+      <h3 class="section-title">Featured Innovators</h3>
     </div>
     <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:14px;">
       ${featuredPeople.slice(0, 8).map(u => {
@@ -794,7 +795,7 @@ function renderBrowseSidebars() {
       </li>
       ${Object.entries(counts).sort((a,b) => b[1] - a[1]).map(([s, c]) => `
         <li class="${browseState.sector === s ? "active" : ""}" data-sector="${escapeHtml(s)}">
-          <span><span class="ico">${SECTOR_ICONS[s] || "📌"}</span>${escapeHtml(s.length > 22 ? s.slice(0,20) + "…" : s)}</span>
+          <span><span class="ico">${SECTOR_ICONS[s] || "—"}</span>${escapeHtml(s.length > 22 ? s.slice(0,20) + "…" : s)}</span>
           <span class="count">${c}</span>
         </li>
       `).join("")}
@@ -885,7 +886,7 @@ function renderTrendingSectors() {
   el.innerHTML = sorted.map(([s, c], i) => `
     <div class="lb-row" style="padding:9px 0;">
       <div class="lb-rank">${i+1}</div>
-      <div class="lb-info"><div class="lb-name" style="font-size:13px;">${SECTOR_ICONS[s] || "📌"} ${escapeHtml(s)}</div></div>
+      <div class="lb-info"><div class="lb-name" style="font-size:13px;">${SECTOR_ICONS[s] || "—"} ${escapeHtml(s)}</div></div>
       <div class="lb-count">${c}</div>
     </div>
   `).join("");
@@ -934,12 +935,12 @@ function innCardHTML(item) {
   const views = getStat(item.id, "views");
   const saves = getStat(item.id, "saves");
   const saved = isSaved(item.id);
-  const ico = SECTOR_ICONS[item.sector] || "📌";
+  const ico = SECTOR_ICONS[item.sector] || "—";
   const abstract = isProtected ? "Details protected. Register as an investor and message the innovator through SciPool UG." : (item.abstract || "");
   const kwList = item.keywords ? item.keywords.split(",").map(k => k.trim()).filter(Boolean).slice(0, 5) : [];
   const trlHigh = item.trl >= 6;
-  const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">⭐ Featured</span>' : "";
-  const editorBadge = item.editorPick ? '<span class="pill published">🏆 Editor pick</span>' : "";
+  const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">Featured</span>' : "";
+  const editorBadge = item.editorPick ? '<span class="pill published">Editor's pick</span>' : "";
   const authorUser = USERS_CACHE.find(u => u.email === item.email);
   const avatarHTML = (authorUser && authorUser.avatarUrl)
     ? `<img src="${authorUser.avatarUrl}" alt="" />`
@@ -956,7 +957,7 @@ function innCardHTML(item) {
             ${editorBadge}
             <span class="pill trl">TRL ${item.trl}</span>
             ${trlHigh ? '<span class="pill investment">Investment ready</span>' : ""}
-            ${hasMedia ? '<span class="pill media">📎 Media</span>' : ""}
+            ${hasMedia ? '<span class="pill media">Media</span>' : ""}
             ${isProtected ? '<span class="pill protected">Protected</span>' : ""}
           </div>
         </div>
@@ -1036,7 +1037,7 @@ function openDrawer(id) {
   trackStat(id, "views");
   const isProtected = d.visibility !== "public";
   const saved = isSaved(id);
-  const ico = SECTOR_ICONS[d.sector] || "📌";
+  const ico = SECTOR_ICONS[d.sector] || "—";
   const authorUser = USERS_CACHE.find(u => u.email === d.email);
   const avatarHTML = (authorUser && authorUser.avatarUrl)
     ? `<img src="${authorUser.avatarUrl}" alt="" />`
@@ -1068,11 +1069,11 @@ function openDrawer(id) {
   ` : "";
 
   const messageButton = canMessage ? `
-    <button class="btn btn-sm btn-red" onclick="openCompose('${escapeHtml(d.email)}')" type="button">✉️ Message innovator</button>
+    <button class="btn btn-sm btn-red" onclick="openCompose('${escapeHtml(d.email)}')" type="button">Message innovator</button>
   ` : "";
 
-  const featureBadge = d.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">⭐ Featured</span>' : "";
-  const editorBadge = d.editorPick ? '<span class="pill published">🏆 Editor pick</span>' : "";
+  const featureBadge = d.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">Featured</span>' : "";
+  const editorBadge = d.editorPick ? '<span class="pill published">Editor's pick</span>' : "";
 
   const bodyEl = document.getElementById("drawer-body");
   if (!bodyEl) return;
@@ -1593,7 +1594,7 @@ function openProfile() {
     roleDetails.push(["Position", p.govPosition]);
   }
   const verifiedBadge = CURRENT_USER.verified ? '<span class="pill" style="background:#E8F3E3;color:#1e3a0f;margin-left:8px;">✓ Verified</span>' : "";
-  const featuredBadge = CURRENT_USER.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);margin-left:6px;">⭐ Featured</span>' : "";
+  const featuredBadge = CURRENT_USER.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);margin-left:6px;">Featured</span>' : "";
   openWideModal(`
     <h3>My SciPool account</h3>
     <div class="profile-header">
@@ -1662,7 +1663,7 @@ async function openDeleteAccount() {
         </div>
       </div>
       <div class="role-card" data-del-choice="delete">
-        <div class="role-icon">🗑️</div>
+        
         <div class="role-name">Delete everything</div>
         <div class="role-desc">
           Your submissions are permanently removed from SciPool UG.
@@ -1763,7 +1764,7 @@ function paintConversationList(convs) {
   if (!filtered.length) {
     list.innerHTML = `
       <div style="padding: 40px 20px; text-align: center; color: var(--ink-faint);">
-        <div style="font-size: 48px; opacity: 0.4; margin-bottom: 12px;">✉️</div>
+        <div style="font-size: 13px; margin-bottom: 12px;">No messages</div>
         <p style="font-size: 13px;">${search ? "No matches." : "No conversations yet. Click New."}</p>
       </div>`;
     return;
@@ -2299,7 +2300,7 @@ const SAMPLE_CHALLENGES = [
 ];
 
 function challengeCardHTML(c) {
-  const icon = SECTOR_ICONS[c.sector] || "📌";
+  const icon = SECTOR_ICONS[c.sector] || "—";
   return `
     <article class="challenge-card" data-id="${escapeHtml(c.id)}">
       <div class="challenge-card-body">
@@ -2363,7 +2364,7 @@ function renderChallenges() {
 function openChallengeDetail(id) {
   const c = SAMPLE_CHALLENGES.find(x => x.id === id);
   if (!c) return;
-  const icon = SECTOR_ICONS[c.sector] || "📌";
+  const icon = SECTOR_ICONS[c.sector] || "—";
   openModal(`
     <h3>${escapeHtml(c.title)}</h3>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
