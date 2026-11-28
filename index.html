@@ -7,32 +7,32 @@
   <title>SciPool UG | National Research & Innovation Repository of the Republic of Uganda</title>
   <style>
     :root {
-      /* Official Uganda national colours — Black, Yellow, Red */
-      --charcoal: #000000;
-      --charcoal-soft: #0A0A0A;
-      --gold: #FCDC04;          /* Official yellow */
-      --gold-deep: #E6C200;
-      --gold-soft: #FFFBE6;
-      --flag-red: #D90000;       /* Official red */
-      --flag-red-deep: #B00000;
-      --earth: #8B5A2B;
-      --earth-deep: #5C3A1E;
-      --green: #1B5E20;
-      --cream: #FFFEF7;
-      --cream-deep: #F5F0E0;
+      /* Refined national palette — elegant black, champagne gold, deep crimson */
+      --charcoal: #0B0B0F;
+      --charcoal-soft: #16161C;
+      --gold: #E8C547;
+      --gold-deep: #C9A227;
+      --gold-soft: #FBF6E8;
+      --flag-red: #C41E3A;
+      --flag-red-deep: #9B1730;
+      --earth: #8B6F47;
+      --earth-deep: #5C4A2E;
+      --green: #1F6B3A;
+      --cream: #FAF8F3;
+      --cream-deep: #F0EBE0;
       --white: #FFFFFF;
-      --ink: #111111;
-      --ink-soft: #333333;
-      --ink-faint: #666666;
-      --line: #E5DFD0;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
-      --shadow-md: 0 4px 14px rgba(0,0,0,0.12);
-      --shadow-lg: 0 12px 28px rgba(0,0,0,0.16);
-      --shadow-xl: 0 20px 40px rgba(0,0,0,0.20);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-xl: 20px;
+      --ink: #14141A;
+      --ink-soft: #3A3A45;
+      --ink-faint: #6B6B78;
+      --line: #E8E2D6;
+      --shadow-sm: 0 1px 3px rgba(11,11,15,0.06);
+      --shadow-md: 0 6px 18px rgba(11,11,15,0.10);
+      --shadow-lg: 0 14px 36px rgba(11,11,15,0.14);
+      --shadow-xl: 0 24px 48px rgba(11,11,15,0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
       --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
       --transition-base: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
       --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -43,12 +43,13 @@
 
     /* ===== HEADER ===== */
     header {
-      background: var(--charcoal);
+      background: linear-gradient(180deg, #0B0B0F 0%, #121218 100%);
       color: var(--white);
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      border-bottom: 1px solid rgba(232,197,71,0.12);
     }
 
     /* Top flag stripe */
@@ -66,12 +67,12 @@
     .header-inner {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: nowrap;
-      gap: 16px;
+      gap: 20px;
     }
 
     .logo { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 1; }
@@ -105,73 +106,69 @@
     }
 
     /* ===== REFINED NAVIGATION LINKS ===== */
-    nav { display: flex; align-items: center; flex-shrink: 0; }
-    nav ul { display: flex; list-style: none; gap: 4px; flex-wrap: nowrap; align-items: center; }
+    nav { display: flex; align-items: center; flex-shrink: 0; gap: 12px; }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2px;
+      flex-wrap: nowrap;
+      align-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 4px;
+    }
     nav button {
       background: transparent;
-      color: rgba(255,255,255,0.85);
+      color: rgba(255,255,255,0.78);
       border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12.5px;
+      font-weight: 600;
       transition: all var(--transition-fast);
       font-family: inherit;
       white-space: nowrap;
       flex-shrink: 0;
       position: relative;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.15px;
     }
-    nav button::after {
-      content: '';
-      position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%) scaleX(0);
-      width: 60%;
-      height: 2px;
-      background: var(--gold);
-      border-radius: 2px;
-      transition: transform var(--transition-base);
-      transform-origin: center;
-    }
+    nav button::after { display: none; }
     nav button:hover {
       color: var(--gold);
-      background: rgba(245,183,0,0.08);
-    }
-    nav button:hover::after {
-      transform: translateX(-50%) scaleX(1);
+      background: rgba(232,197,71,0.12);
     }
     nav button.active {
-      color: var(--gold);
-      font-weight: 700;
-      background: rgba(245,183,0,0.1);
-    }
-    nav button.active::after {
-      transform: translateX(-50%) scaleX(1);
+      color: var(--charcoal);
+      font-weight: 800;
       background: var(--gold);
+      box-shadow: 0 2px 10px rgba(232,197,71,0.35);
+    }
+    nav button.active:hover {
+      color: var(--charcoal);
+      background: #F0D25A;
     }
     nav .signin-btn {
-      background: var(--flag-red);
+      background: linear-gradient(135deg, var(--flag-red) 0%, var(--flag-red-deep) 100%);
       color: var(--white);
-      font-weight: 700;
-      padding: 10px 20px;
-      margin-left: 12px;
+      font-weight: 800;
+      padding: 10px 22px;
+      margin-left: 14px;
       flex-shrink: 0;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 999px;
       border: none;
       font-family: inherit;
-      font-size: 13px;
-      letter-spacing: 0.3px;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
       transition: all var(--transition-fast);
-      box-shadow: 0 2px 8px rgba(200,16,46,0.3);
+      box-shadow: 0 4px 14px rgba(196,30,58,0.35);
     }
     nav .signin-btn:hover {
-      background: var(--flag-red-deep);
+      background: linear-gradient(135deg, #D42848 0%, var(--flag-red) 100%);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(200,16,46,0.4);
+      box-shadow: 0 6px 18px rgba(196,30,58,0.45);
     }
     nav .signin-btn:active {
       transform: translateY(0);
@@ -192,6 +189,16 @@
     body.logged-in li[data-view="messages"] { display: block; }
     body.role-chapter li[data-view="chapters"] { display: block; }
     body.role-government li[data-view="admin"] { display: block; }
+    /* Super Admin sees Admin + Chapters + everything logged-in users see */
+    body.role-super-admin li[data-view="admin"] { display: block; }
+    body.role-super-admin li[data-view="chapters"] { display: block; }
+    body.role-super-admin li[data-view="submit"] { display: block; }
+    body.role-super-admin li[data-view="messages"] { display: block; }
+    /* app.js sets role-admin when isAdmin(CURRENT_USER) is true */
+    body.role-admin li[data-view="admin"] { display: block; }
+    body.role-admin li[data-view="chapters"] { display: block; }
+    body.role-admin li[data-view="submit"] { display: block; }
+    body.role-admin li[data-view="messages"] { display: block; }
 
     /* ===== NEW FLAG STRIPS UNDER HEADER ===== */
     .header-flag-strips {
@@ -364,6 +371,14 @@
     body.logged-in .mobile-nav-list li[data-view="messages"] { display: block; }
     body.role-chapter .mobile-nav-list li[data-view="chapters"] { display: block; }
     body.role-government .mobile-nav-list li[data-view="admin"] { display: block; }
+    body.role-super-admin .mobile-nav-list li[data-view="admin"] { display: block; }
+    body.role-super-admin .mobile-nav-list li[data-view="chapters"] { display: block; }
+    body.role-super-admin .mobile-nav-list li[data-view="submit"] { display: block; }
+    body.role-super-admin .mobile-nav-list li[data-view="messages"] { display: block; }
+    body.role-admin .mobile-nav-list li[data-view="admin"] { display: block; }
+    body.role-admin .mobile-nav-list li[data-view="chapters"] { display: block; }
+    body.role-admin .mobile-nav-list li[data-view="submit"] { display: block; }
+    body.role-admin .mobile-nav-list li[data-view="messages"] { display: block; }
 
     .hamburger-btn {
       display: none; background: transparent; border: 2px solid rgba(245,183,0,0.4);
@@ -584,10 +599,10 @@
     .landing-hero {
       background:
         linear-gradient(180deg,
-          rgba(0,0,0,0.78) 0%,
-          rgba(0,0,0,0.58) 40%,
-          rgba(0,0,0,0.65) 75%,
-          rgba(0,0,0,0.82) 100%),
+          rgba(0,0,0,0.42) 0%,
+          rgba(0,0,0,0.28) 40%,
+          rgba(0,0,0,0.35) 75%,
+          rgba(0,0,0,0.50) 100%),
         url('flag.jpg') center center / cover no-repeat;
       color: #FFFFFF;
       padding: 0 0 56px;
@@ -600,9 +615,9 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(110deg,
-        rgba(0,0,0,0.55) 0%,
-        rgba(0,0,0,0.22) 50%,
-        rgba(0,0,0,0.18) 100%);
+        rgba(0,0,0,0.28) 0%,
+        rgba(0,0,0,0.10) 50%,
+        rgba(0,0,0,0.08) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -728,26 +743,28 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      min-height: 340px;
+      min-height: 380px;
     }
     .science-card {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(14px);
-      border: 3px solid var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border: 1.5px solid rgba(252, 220, 4, 0.45);
       border-radius: var(--radius-xl);
-      padding: 32px 26px;
+      padding: 28px 20px 24px;
       width: 100%;
       max-width: 420px;
       position: relative;
       z-index: 2;
-      overflow: hidden;
-      box-shadow: 0 16px 48px rgba(0,0,0,0.45);
-      transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+      overflow: visible;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+      transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base), background var(--transition-base);
     }
     .science-card:hover {
-      border-color: #FFE033;
-      box-shadow: 0 20px 56px rgba(0,0,0,0.5), 0 0 40px rgba(252,220,4,0.3);
-      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 224, 51, 0.75);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.22), 0 0 24px rgba(252,220,4,0.18);
+      transform: translateY(-3px);
     }
     .science-card::before {
       content: '';
@@ -756,7 +773,7 @@
       left: -40%;
       width: 180%;
       height: 180%;
-      background: radial-gradient(circle at 30% 30%, rgba(245,183,0,0.06) 0%, transparent 60%);
+      background: radial-gradient(circle at 30% 30%, rgba(245,183,0,0.04) 0%, transparent 60%);
       pointer-events: none;
       animation: slowRotate 24s linear infinite;
     }
@@ -765,62 +782,93 @@
       to { transform: rotate(360deg); }
     }
 
+    /* ===== ORBITING SECTOR ICONS ===== */
     .science-emoji-row {
-      display: flex;
-      justify-content: center;
-      gap: 22px;
-      margin-bottom: 26px;
       position: relative;
+      width: 300px;
+      height: 300px;
+      margin: 0 auto 8px;
       z-index: 2;
+      --orbit-outer: 128px;
+      --orbit-inner: 72px;
     }
     .science-emoji {
-      font-size: 48px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 16px rgba(245,183,0,0.3));
-      animation: floatEmoji 3.6s ease-in-out infinite;
-      transition: transform var(--transition-base);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 36px;
+      height: 36px;
+      margin: -18px 0 0 -18px;
+      font-size: 26px;
+      line-height: 36px;
+      text-align: center;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.45));
+      cursor: default;
+      z-index: 3;
+      transition: filter var(--transition-fast);
     }
     .science-emoji:hover {
-      transform: scale(1.2);
+      filter: drop-shadow(0 0 12px rgba(252,220,4,0.9));
+      z-index: 5;
     }
-    .science-emoji:nth-child(1) { animation-delay: 0s; }
-    .science-emoji:nth-child(2) { animation-delay: 0.6s; }
-    .science-emoji:nth-child(3) { animation-delay: 1.2s; }
-    .science-emoji:nth-child(4) { animation-delay: 1.8s; }
 
-    @keyframes floatEmoji {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
+    /* Outer ring — 6 icons, clockwise, ~28s */
+    .science-emoji:nth-child(1)  { animation: orbitOuter 28s linear infinite; animation-delay: 0s; }
+    .science-emoji:nth-child(2)  { animation: orbitOuter 28s linear infinite; animation-delay: -4.666s; }
+    .science-emoji:nth-child(3)  { animation: orbitOuter 28s linear infinite; animation-delay: -9.333s; }
+    .science-emoji:nth-child(4)  { animation: orbitOuter 28s linear infinite; animation-delay: -14s; }
+    .science-emoji:nth-child(5)  { animation: orbitOuter 28s linear infinite; animation-delay: -18.666s; }
+    .science-emoji:nth-child(6)  { animation: orbitOuter 28s linear infinite; animation-delay: -23.333s; }
+
+    /* Inner ring — 6 icons, counter-clockwise, ~18s */
+    .science-emoji:nth-child(7)  { animation: orbitInner 18s linear infinite; animation-delay: 0s; }
+    .science-emoji:nth-child(8)  { animation: orbitInner 18s linear infinite; animation-delay: -3s; }
+    .science-emoji:nth-child(9)  { animation: orbitInner 18s linear infinite; animation-delay: -6s; }
+    .science-emoji:nth-child(10) { animation: orbitInner 18s linear infinite; animation-delay: -9s; }
+    .science-emoji:nth-child(11) { animation: orbitInner 18s linear infinite; animation-delay: -12s; }
+    .science-emoji:nth-child(12) { animation: orbitInner 18s linear infinite; animation-delay: -15s; }
+
+    @keyframes orbitOuter {
+      from { transform: rotate(0deg)   translateX(var(--orbit-outer)) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(var(--orbit-outer)) rotate(-360deg); }
+    }
+    @keyframes orbitInner {
+      from { transform: rotate(0deg)    translateX(var(--orbit-inner)) rotate(0deg); }
+      to   { transform: rotate(-360deg) translateX(var(--orbit-inner)) rotate(360deg); }
     }
 
     .science-dna {
       display: flex;
       justify-content: center;
-      margin: 12px 0 22px;
+      margin: -40px auto 14px;
       position: relative;
-      z-index: 2;
+      z-index: 4;
+      pointer-events: none;
     }
     .science-dna svg {
       width: 100%;
-      max-width: 300px;
+      max-width: 160px;
       height: auto;
-      opacity: 0.9;
+      opacity: 0.85;
     }
 
     .science-caption {
       text-align: center;
-      font-size: 12px;
-      color: var(--ink-soft);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.95);
       letter-spacing: 1.2px;
       text-transform: uppercase;
       font-weight: 600;
       position: relative;
-      z-index: 2;
-      line-height: 1.7;
+      z-index: 4;
+      line-height: 1.6;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+      margin-top: 4px;
     }
     .science-caption strong {
-      color: var(--flag-red);
+      color: var(--gold);
       font-weight: 800;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.7);
     }
 
     .science-orbit {
@@ -837,23 +885,23 @@
       content: '';
       position: absolute;
       border-radius: 50%;
-      border: 1.5px dashed rgba(245,183,0,0.35);
+      border: 1.5px dashed rgba(252,220,4,0.35);
     }
     .science-orbit::before {
-      width: 300px;
-      height: 300px;
+      width: 268px;
+      height: 268px;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       animation: orbitSpin 30s linear infinite;
     }
     .science-orbit::after {
-      width: 210px;
-      height: 210px;
+      width: 156px;
+      height: 156px;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      border-color: rgba(200,16,46,0.28);
+      border-color: rgba(255,255,255,0.22);
       animation: orbitSpin 20s linear infinite reverse;
     }
     @keyframes orbitSpin {
@@ -868,18 +916,19 @@
 
     .identity-banner {
       display: block;
-      background: rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.32);
       border: 1px solid rgba(252,220,4,0.55);
       border-left: 5px solid var(--gold);
       border-radius: var(--radius-md);
       padding: 16px 20px;
       margin-bottom: 24px;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       transition: border-color var(--transition-base), background var(--transition-base);
     }
     .identity-banner:hover {
       border-color: var(--gold);
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.42);
     }
     .identity-banner .identity-label {
       display: block; font-size: 10px; letter-spacing: 2.5px;
@@ -909,21 +958,44 @@
       font-size: 15px; color: #F0E6C8; line-height: 1.8; margin-bottom: 32px; max-width: 580px;
       text-shadow: 0 1px 6px rgba(0,0,0,0.4);
     }
-    .landing-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+    .landing-ctas {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      max-width: 640px;
+    }
     .btn-hero {
-      padding: 16px 32px; border-radius: 10px; font-size: 14px;
-      font-weight: 800; cursor: pointer; border: none;
-      text-transform: uppercase; letter-spacing: 0.8px;
-      transition: all var(--transition-fast); text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      font-family: inherit; min-height: 52px; touch-action: manipulation;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 15px 18px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      min-height: 52px;
+      touch-action: manipulation;
       position: relative;
       overflow: hidden;
+      white-space: nowrap;
     }
     .btn-hero.primary {
-      background: var(--gold);
-      color: #000000;
-      box-shadow: 0 4px 18px rgba(252,220,4,0.45);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+      color: #0B0B0F;
+      box-shadow: 0 6px 20px rgba(201,162,39,0.40);
+      border: 1px solid rgba(255,255,255,0.15);
     }
     .btn-hero.primary::before {
       content: '';
@@ -936,43 +1008,45 @@
       transition: left 0.5s;
     }
     .btn-hero.primary:hover {
-      background: #FFE033;
+      background: linear-gradient(135deg, #F0D25A 0%, var(--gold) 100%);
       transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(252,220,4,0.55);
+      box-shadow: 0 10px 28px rgba(201,162,39,0.50);
     }
     .btn-hero.primary:hover::before {
       left: 100%;
     }
     .btn-hero.secondary {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.10);
       color: #FFFFFF;
-      border: 2px solid rgba(255,255,255,0.85);
-      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(255,255,255,0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .btn-hero.secondary:hover {
-      background: #FFFFFF;
-      color: #000000;
+      background: rgba(255,255,255,0.95);
+      color: #0B0B0F;
       border-color: #FFFFFF;
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
     }
     .btn-hero.red {
-      background: var(--flag-red);
+      background: linear-gradient(135deg, var(--flag-red) 0%, var(--flag-red-deep) 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 16px rgba(217,0,0,0.4);
+      box-shadow: 0 6px 18px rgba(196,30,58,0.40);
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .btn-hero.red:hover {
-      background: #FF1A1A;
+      background: linear-gradient(135deg, #D42848 0%, var(--flag-red) 100%);
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(217,0,0,0.5);
+      box-shadow: 0 10px 26px rgba(196,30,58,0.50);
     }
 
     /* ===== COLORED SNAPSHOT SECTION ===== */
     .snapshot-strip {
-      background: linear-gradient(135deg, #FFFDF5 0%, #FFF8E0 40%, #FFF0C8 100%);
-      padding: 40px 18px;
-      border-top: 4px solid var(--gold);
-      border-bottom: 4px solid var(--flag-red);
+      background: linear-gradient(135deg, #FAF8F3 0%, #F7F0E0 50%, #F3E8D0 100%);
+      padding: 44px 18px;
+      border-top: 3px solid var(--gold);
+      border-bottom: 3px solid var(--flag-red);
       position: relative;
       overflow: hidden;
     }
@@ -1102,10 +1176,10 @@
     .snap:nth-child(3) .num { color: var(--charcoal); }
     .snap:nth-child(4) .num { color: var(--gold-deep); }
 
-    .snap:nth-child(1) .num { color: var(--gold); }
-    .snap:nth-child(2) .num { color: #FF8A9F; }
-    .snap:nth-child(3) .num { color: #FFFFFF; }
-    .snap:nth-child(4) .num { color: var(--gold); }
+    .snap:nth-child(1) .num { color: var(--gold-deep); }
+    .snap:nth-child(2) .num { color: var(--flag-red); }
+    .snap:nth-child(3) .num { color: var(--charcoal); }
+    .snap:nth-child(4) .num { color: var(--gold-deep); }
 
     .landing-section { padding: 56px 18px; max-width: 1280px; margin: 0 auto; }
     .landing-section.alt { background: var(--cream-deep); max-width: 100%; }
@@ -1116,8 +1190,8 @@
       letter-spacing: 2.4px; color: var(--flag-red); margin-bottom: 16px;
     }
     .section-eyebrow::before { content: ''; width: 24px; height: 2px; background: var(--gold); border-radius: 2px; }
-    .section-heading { font-size: 34px; font-weight: 900; line-height: 1.18; margin-bottom: 18px; letter-spacing: -0.8px; color: var(--ink); }
-    .section-heading span { color: var(--flag-red); }
+    .section-heading { font-size: 34px; font-weight: 900; line-height: 1.18; margin-bottom: 18px; letter-spacing: -0.9px; color: var(--ink); }
+    .section-heading span { color: var(--flag-red); background: linear-gradient(135deg, var(--flag-red), #E85A6B); -webkit-background-clip: text; background-clip: text; }
     .section-sub { font-size: 15px; color: var(--ink-soft); max-width: 760px; margin-bottom: 36px; line-height: 1.75; }
 
     .story-block { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; align-items: center; }
@@ -1388,12 +1462,12 @@
     .quote-author small { display: block; font-weight: 500; color: var(--earth-deep); font-size: 12px; margin-top: 4px; }
 
     .big-cta {
-      background: linear-gradient(135deg, var(--charcoal) 0%, var(--charcoal-soft) 100%);
+      background: linear-gradient(145deg, #0B0B0F 0%, #1A1520 45%, #121218 100%);
       color: var(--white);
-      padding: 60px 18px;
+      padding: 64px 18px;
       text-align: center;
-      border-top: 6px solid var(--gold);
-      border-bottom: 6px solid var(--flag-red);
+      border-top: 4px solid var(--gold);
+      border-bottom: 4px solid var(--flag-red);
       position: relative;
       overflow: hidden;
     }
@@ -1417,7 +1491,15 @@
     .big-cta h2 { font-size: 34px; font-weight: 900; margin-bottom: 16px; position: relative; z-index: 2; letter-spacing: -0.6px; }
     .big-cta h2 span { color: var(--gold); }
     .big-cta p { color: #c8bcac; max-width: 660px; margin: 0 auto 32px; font-size: 15px; position: relative; z-index: 2; line-height: 1.75; }
-    .big-cta .landing-ctas { justify-content: center; position: relative; z-index: 2; }
+    .big-cta .landing-ctas {
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 520px;
+    }
+    .big-cta .btn-hero.red { display: none; }
 
     .partners-strip { background: var(--cream-deep); padding: 40px 18px; }
     .partners-inner { max-width: 1000px; margin: 0 auto; text-align: center; }
@@ -2372,7 +2454,15 @@
       .gov-country { font-size: 12px; letter-spacing: 1.5px; }
       .gov-motto { font-size: 11px; }
 
-      .hero-science-visual { min-height: 260px; }
+      .hero-science-visual { min-height: 300px; }
+      .science-emoji-row {
+        width: 260px; height: 260px;
+        --orbit-outer: 108px;
+        --orbit-inner: 60px;
+      }
+      .science-emoji { font-size: 22px; width: 32px; height: 32px; margin: -16px 0 0 -16px; line-height: 32px; }
+      .science-orbit::before { width: 230px; height: 230px; }
+      .science-orbit::after { width: 130px; height: 130px; }
       .gov-emblem-large { width: 140px; }
       .gov-flag-wrap { max-width: 220px; }
       .gov-symbols-card { padding: 22px 18px 18px; }
@@ -2381,8 +2471,24 @@
       .identity-banner .identity-text { font-size: 15px; }
 
       .landing-sub { font-size: 14px; margin-bottom: 26px; }
-      .landing-ctas { flex-direction: column; width: 100%; }
-      .btn-hero { width: 100%; padding: 16px 22px; }
+      .landing-ctas {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 100%;
+        gap: 10px;
+      }
+      .btn-hero {
+        flex: 1 1 calc(50% - 6px);
+        min-width: 140px;
+        width: auto;
+        padding: 14px 12px;
+        font-size: 11.5px;
+        letter-spacing: 0.4px;
+      }
+      .btn-hero.red {
+        flex: 1 1 100%;
+      }
 
       .snapshot-strip { padding: 32px 16px; }
       .snapshot-heading { margin-bottom: 24px; padding-bottom: 18px; }
@@ -2503,8 +2609,15 @@
       .quote-text { font-size: 14px; }
       .logo-text p { display: none; }
       .msg-bubble { max-width: 88%; }
-      .science-emoji { font-size: 30px; }
-      .science-card { padding: 18px 14px; }
+      .science-emoji-row {
+        width: 240px; height: 240px;
+        --orbit-outer: 100px;
+        --orbit-inner: 56px;
+      }
+      .science-emoji { font-size: 20px; width: 30px; height: 30px; margin: -15px 0 0 -15px; line-height: 30px; }
+      .science-orbit::before { width: 210px; height: 210px; }
+      .science-orbit::after { width: 120px; height: 120px; }
+      .science-card { padding: 18px 12px; }
     }
 
     @media (max-height: 500px) and (orientation: landscape) {
@@ -2515,9 +2628,16 @@
       .identity-banner .identity-text { font-size: 13px; }
       .landing-sub { display: none; }
       .mobile-sticky-cta { display: none; }
-      .hero-science-visual { min-height: 200px; }
-      .science-card { padding: 16px 14px; }
-      .science-emoji { font-size: 30px; }
+      .hero-science-visual { min-height: 220px; }
+      .science-card { padding: 14px 10px; }
+      .science-emoji-row {
+        width: 200px; height: 200px;
+        --orbit-outer: 82px;
+        --orbit-inner: 46px;
+      }
+      .science-emoji { font-size: 18px; width: 28px; height: 28px; margin: -14px 0 0 -14px; line-height: 28px; }
+      .science-orbit::before { width: 172px; height: 172px; }
+      .science-orbit::after { width: 100px; height: 100px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2931,7 +3051,9 @@
     .challenge-stats .n { font-weight: 800; color: var(--ink); }
     #post-challenge-btn { display: none; }
     body.role-government #post-challenge-btn,
-    body.role-investor #post-challenge-btn { display: inline-flex; }
+    body.role-investor #post-challenge-btn,
+    body.role-super-admin #post-challenge-btn,
+    body.role-admin #post-challenge-btn { display: inline-flex; }
   </style>
 </head>
 <body>
@@ -2950,15 +3072,15 @@
     <nav id="desktop-nav">
       <ul>
         <li data-view="home"><button data-view="home" class="active">Home</button></li>
-        <li data-view="browse"><button data-view="browse">Browse Innovations</button></li>
+        <li data-view="browse"><button data-view="browse">Browse</button></li>
         <li data-view="challenges"><button data-view="challenges">Challenges</button></li>
-        <li data-view="submit"><button data-view="submit">Submit Research</button></li>
+        <li data-view="submit"><button data-view="submit">Submit</button></li>
         <li data-view="messages"><button data-view="messages">Messages<span class="nav-badge" id="nav-msg-badge" style="display:none;">0</span></button></li>
-        <li data-view="chapters"><button data-view="chapters">Chapter Dashboard</button></li>
+        <li data-view="chapters"><button data-view="chapters">Chapters</button></li>
         <li data-view="admin"><button data-view="admin">Admin</button></li>
         <li data-view="about"><button data-view="about">About</button></li>
-        <li><button class="signin-btn" id="open-auth" type="button">Sign In or Sign Up</button></li>
       </ul>
+      <button class="signin-btn" id="open-auth" type="button">Sign In</button>
     </nav>
 
     <div class="user-menu-wrap" id="user-menu-wrap">
@@ -3056,8 +3178,8 @@
           </p>
           <div class="landing-ctas">
             <button class="btn-hero primary" onclick="openAuthModal('signup')" type="button">Create Account</button>
-            <button class="btn-hero secondary" onclick="goTo('browse')" type="button">Explore Repository</button>
-            <button class="btn-hero red" onclick="goTo('about')" type="button">About the Platform</button>
+            <button class="btn-hero secondary" onclick="goTo('browse')" type="button">Explore</button>
+            <button class="btn-hero red" onclick="goTo('about')" type="button">About</button>
           </div>
         </div>
 
@@ -3065,11 +3187,19 @@
         <div class="hero-science-visual">
           <div class="science-card">
             <div class="science-orbit"></div>
-            <div class="science-emoji-row">
-              <span class="science-emoji" title="Microscope">🔬</span>
-              <span class="science-emoji" title="DNA">🧬</span>
-              <span class="science-emoji" title="Test tube">🧪</span>
-              <span class="science-emoji" title="Atom">⚛️</span>
+            <div class="science-emoji-row" aria-label="Twelve national sectors">
+              <span class="science-emoji" title="Health and Pharmaceuticals">🏥</span>
+              <span class="science-emoji" title="Medical Devices and Diagnostics">🔬</span>
+              <span class="science-emoji" title="Biotechnology">🧬</span>
+              <span class="science-emoji" title="Agriculture and Agro processing">🌾</span>
+              <span class="science-emoji" title="Engineering and Manufacturing">⚙️</span>
+              <span class="science-emoji" title="Renewable Energy">⚡</span>
+              <span class="science-emoji" title="Robotics and Automation">🤖</span>
+              <span class="science-emoji" title="ICT and Artificial Intelligence">💻</span>
+              <span class="science-emoji" title="Environmental Technologies">🌱</span>
+              <span class="science-emoji" title="Construction and Transport Tech">🏗️</span>
+              <span class="science-emoji" title="Defence, Security and Public Safety Research">🛡️</span>
+              <span class="science-emoji" title="Financial Technology and Economic Innovation">💰</span>
             </div>
             <div class="science-dna">
               <svg viewBox="0 0 200 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -3092,8 +3222,8 @@
               </svg>
             </div>
             <div class="science-caption">
-              <strong>Science &amp; Innovation</strong><br/>
-              Advancing Uganda's research
+              <strong>12 National Sectors</strong><br/>
+              Science, technology &amp; innovation
             </div>
           </div>
         </div>
