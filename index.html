@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F5B700" />
-  <title>SciPool UG | The National Data, Research and Project Repository for Young Scientific Talents</title>
+  <meta name="theme-color" content="#000000" />
+  <title>SciPool UG | National Research & Innovation Repository of the Republic of Uganda</title>
   <style>
     :root {
-      /* Uganda flag identity kept strong — overall brightness raised */
+      /* Official Uganda national colours — Black, Yellow, Red */
       --charcoal: #000000;
-      --charcoal-soft: #111111;
-      --gold: #F5B700;
-      --gold-deep: #E0A800;
-      --gold-soft: #FFF8E7;
-      --flag-red: #C8102E;
-      --flag-red-deep: #A50D24;
-      --earth: #9A6B3C;
-      --earth-deep: #6B4624;
-      --green: #2D5016;
-      --cream: #FFFBF5;
-      --cream-deep: #F7F0E4;
+      --charcoal-soft: #0A0A0A;
+      --gold: #FCDC04;          /* Official yellow */
+      --gold-deep: #E6C200;
+      --gold-soft: #FFFBE6;
+      --flag-red: #D90000;       /* Official red */
+      --flag-red-deep: #B00000;
+      --earth: #8B5A2B;
+      --earth-deep: #5C3A1E;
+      --green: #1B5E20;
+      --cream: #FFFEF7;
+      --cream-deep: #F5F0E0;
       --white: #FFFFFF;
-      --ink: #1F1A14;
-      --ink-soft: #4A4036;
-      --ink-faint: #7A6F63;
-      --line: #EDE4D6;
-      /* Softer, airier shadows */
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
-      --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
-      --shadow-lg: 0 12px 28px rgba(0,0,0,0.11);
-      --shadow-xl: 0 20px 40px rgba(0,0,0,0.14);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-xl: 24px;
+      --ink: #111111;
+      --ink-soft: #333333;
+      --ink-faint: #666666;
+      --line: #E5DFD0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 14px rgba(0,0,0,0.12);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,0.16);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.20);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
       --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
       --transition-base: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
       --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -76,6 +75,13 @@
     }
 
     .logo { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 1; }
+    .logo-emblem {
+      width: 48px; height: 48px; object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+      transition: transform var(--transition-fast);
+    }
+    .logo-emblem:hover { transform: scale(1.06); }
     .logo-mark {
       width: 46px; height: 46px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, var(--gold) 0%, var(--gold-deep) 100%);
@@ -93,7 +99,7 @@
     .logo-text h1 .scipool-pool { color: var(--gold); }
     .logo-text h1 .scipool-ug { color: var(--flag-red); }
     .logo-text p {
-      font-size: 9px; color: #b8a68f; text-transform: uppercase;
+      font-size: 9px; color: #d0c4a8; text-transform: uppercase;
       letter-spacing: 1.2px; margin-top: 2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
@@ -576,26 +582,111 @@
 
     /* ===== HERO WITH NEW SCIENTIFIC VISUAL ===== */
     .landing-hero {
-      /* Bright, warm hero — cream → soft gold, Uganda colours as accents */
-      background:
-        linear-gradient(160deg, #FFFBF5 0%, #FFF3D6 42%, #FFE8B8 78%, #FFF0E0 100%);
+      background: linear-gradient(165deg, #FFFDF5 0%, #FFF8E0 40%, #FFF0C8 100%);
       color: var(--ink);
-      padding: 64px 18px 68px;
+      padding: 0 0 56px;
       position: relative;
       overflow: hidden;
       border-bottom: 6px solid var(--gold);
     }
-    .landing-hero::before {
-      content: ''; position: absolute; top: -100px; right: -60px;
-      width: 480px; height: 480px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(245,183,0,0.22) 0%, transparent 68%);
-      pointer-events: none;
+    .landing-hero::before,
+    .landing-hero::after { display: none; }
+
+    /* ===== GOVERNMENT TOP BAR ===== */
+    .gov-top-bar {
+      background: #000000;
+      border-bottom: 4px solid var(--gold);
+      padding: 12px 18px;
     }
-    .landing-hero::after {
-      content: ''; position: absolute; bottom: -140px; left: -100px;
-      width: 520px; height: 520px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(200,16,46,0.10) 0%, transparent 70%);
-      pointer-events: none;
+    .gov-top-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .gov-top-emblem {
+      height: 64px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    }
+    .gov-top-text {
+      flex: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gov-country {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .gov-motto {
+      font-size: 12px;
+      color: #f0e2c5;
+      font-style: italic;
+      letter-spacing: 0.8px;
+    }
+    .gov-top-flag {
+      height: 56px;
+      width: auto;
+      border: 2px solid var(--gold);
+      border-radius: 3px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    /* ===== GOVERNMENT SYMBOLS CARD ===== */
+    .gov-symbols-card {
+      background: #FFFFFF;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 28px 24px 22px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.14);
+      max-width: 380px;
+      width: 100%;
+    }
+    .gov-emblem-large {
+      width: 180px;
+      height: auto;
+      display: block;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,0.2));
+    }
+    .gov-flag-wrap {
+      margin: 0 auto 16px;
+      max-width: 260px;
+    }
+    .gov-flag-large {
+      width: 100%;
+      height: auto;
+      border: 2px solid #111;
+      border-radius: 4px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      display: block;
+    }
+    .gov-symbols-caption {
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+    .gov-symbols-caption strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--charcoal);
+      letter-spacing: 0.5px;
+    }
+    .gov-symbols-caption span {
+      font-size: 12px;
+      color: var(--flag-red);
+      font-weight: 700;
+      font-style: italic;
     }
 
     .landing-hero-inner {
@@ -604,10 +695,10 @@
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.15fr 0.85fr;
       align-items: center;
-      gap: 48px;
-      padding: 0 18px;
+      gap: 40px;
+      padding: 48px 18px 0;
     }
 
     .hero-science-visual {
@@ -615,12 +706,12 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      min-height: 380px;
+      min-height: 340px;
     }
     .science-card {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
-      border: 2px solid rgba(245, 183, 0, 0.45);
+      border: 2px solid rgba(252, 220, 4, 0.5);
       border-radius: var(--radius-xl);
       padding: 32px 26px;
       width: 100%;
@@ -2232,16 +2323,21 @@
 
       main { padding: 18px 14px 110px; }
 
-      .landing-hero { padding: 44px 18px 52px; }
-      .landing-hero-inner { grid-template-columns: 1fr; gap: 32px; padding: 0 18px; }
-      .landing-h1 { font-size: 38px; }
-      .landing-h1 .scipool-brand { font-size: 46px; letter-spacing: -2.2px; }
-      .landing-h1 .scipool-tagline { font-size: 18px; }
+      .landing-hero { padding: 0 0 40px; }
+      .landing-hero-inner { grid-template-columns: 1fr; gap: 28px; padding: 28px 16px 0; }
+      .landing-h1 { font-size: 34px; }
+      .landing-h1 .scipool-brand { font-size: 42px; letter-spacing: -2px; }
+      .landing-h1 .scipool-tagline { font-size: 16px; }
 
-      .hero-science-visual { min-height: 280px; }
-      .science-card { max-width: 360px; padding: 24px 20px; }
-      .science-emoji { font-size: 38px; }
-      .science-dna svg { max-width: 200px; }
+      .gov-top-emblem { height: 48px; }
+      .gov-top-flag { height: 42px; }
+      .gov-country { font-size: 12px; letter-spacing: 1.5px; }
+      .gov-motto { font-size: 11px; }
+
+      .hero-science-visual { min-height: 260px; }
+      .gov-emblem-large { width: 140px; }
+      .gov-flag-wrap { max-width: 220px; }
+      .gov-symbols-card { padding: 22px 18px 18px; }
 
       .identity-banner { padding: 14px 18px; }
       .identity-banner .identity-text { font-size: 15px; }
@@ -2806,10 +2902,10 @@
   <div class="flag-stripe"></div>
   <div class="header-inner">
     <div class="logo">
-      <div class="logo-mark">SP</div>
+      <img src="emblem.png" alt="Coat of Arms" class="logo-emblem" />
       <div class="logo-text">
         <h1><span class="scipool-name">Sci</span><span class="scipool-pool">Pool</span> <span class="scipool-ug">UG</span></h1>
-        <p>The national data, research and project repository for young scientific talents.</p>
+        <p>Official National Research Repository · Republic of Uganda</p>
       </div>
     </div>
 
@@ -2894,66 +2990,52 @@
 <main>
 
   <section class="view active" id="view-home-public">
-    <!-- ===== HERO WITH SCIENTIFIC VISUAL ===== -->
-    <div class="landing-hero">
+    <!-- ===== GOVERNMENT HERO ===== -->
+    <div class="landing-hero gov-hero">
+      <!-- Official top bar with emblem + flag -->
+      <div class="gov-top-bar">
+        <div class="gov-top-inner">
+          <img src="emblem.png" alt="Coat of Arms of Uganda" class="gov-top-emblem" />
+          <div class="gov-top-text">
+            <span class="gov-country">THE REPUBLIC OF UGANDA</span>
+            <span class="gov-motto">For God and My Country</span>
+          </div>
+          <img src="flag.jpg" alt="Flag of Uganda" class="gov-top-flag" />
+        </div>
+      </div>
+
       <div class="landing-hero-inner">
-        <!-- Left: text content -->
         <div class="landing-hero-text">
           <div class="identity-banner">
-            <span class="identity-label">What this is</span>
+            <span class="identity-label">Official National Platform</span>
             <span class="identity-text">
-              The national <em>data, research and project</em> repository for <em>young scientific talents</em>.
+              The national <em>data, research and project</em> repository for <em>young scientific talents</em>
             </span>
           </div>
           <h1 class="landing-h1">
             <span class="scipool-brand">SciPool UG</span>
-            <span class="scipool-tagline">Uganda's scientific talent, gathered in one pool.</span>
+            <span class="scipool-tagline">Science, Technology &amp; Innovation Office of the President</span>
           </h1>
           <p class="landing-sub">
-            Powered by the <strong style="color:var(--flag-red);">Presidential Initiative for Young Scientists</strong>. We protect the research of Uganda's young scientists and connect it to industry, investors and government. From campus idea to national industry.
+            The official national repository of the Republic of Uganda for data, research and projects by young scientific talents. Operated under the Science, Technology and Innovation Office of the President in partnership with the Inter University Young Scientists Consortium.
           </p>
           <div class="landing-ctas">
-            <button class="btn-hero primary" onclick="openAuthModal('signup')" type="button">Join SciPool UG</button>
-            <button class="btn-hero secondary" onclick="goTo('browse')" type="button">Explore Innovations</button>
+            <button class="btn-hero primary" onclick="openAuthModal('signup')" type="button">Create Account</button>
+            <button class="btn-hero secondary" onclick="goTo('browse')" type="button">Explore Repository</button>
+            <button class="btn-hero red" onclick="goTo('about')" type="button">About the Platform</button>
           </div>
         </div>
 
-        <!-- Right: scientific illustration -->
+        <!-- Right: large emblem + flag -->
         <div class="hero-science-visual">
-          <div class="science-card">
-            <div class="science-orbit"></div>
-
-            <div class="science-emoji-row">
-              <span class="science-emoji" title="Microscope">🔬</span>
-              <span class="science-emoji" title="DNA">🧬</span>
-              <span class="science-emoji" title="Test tube">🧪</span>
-              <span class="science-emoji" title="Atom">⚛️</span>
+          <div class="gov-symbols-card">
+            <img src="emblem.png" alt="Coat of Arms of the Republic of Uganda" class="gov-emblem-large" />
+            <div class="gov-flag-wrap">
+              <img src="flag.jpg" alt="National Flag of Uganda" class="gov-flag-large" />
             </div>
-
-            <div class="science-dna">
-              <svg viewBox="0 0 200 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="dnaGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#F5B700"/>
-                    <stop offset="100%" stop-color="#C8102E"/>
-                  </linearGradient>
-                </defs>
-                <path d="M20 40 C 40 10, 60 10, 80 40 C 100 70, 120 70, 140 40 C 160 10, 180 10, 200 40"
-                      stroke="url(#dnaGold)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.9"/>
-                <path d="M20 40 C 40 70, 60 70, 80 40 C 100 10, 120 10, 140 40 C 160 70, 180 70, 200 40"
-                      stroke="url(#dnaGold)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.6"/>
-                <line x1="35" y1="28" x2="35" y2="52" stroke="#F5B700" stroke-width="1.6" opacity="0.5"/>
-                <line x1="65" y1="28" x2="65" y2="52" stroke="#C8102E" stroke-width="1.6" opacity="0.5"/>
-                <line x1="95" y1="28" x2="95" y2="52" stroke="#F5B700" stroke-width="1.6" opacity="0.5"/>
-                <line x1="125" y1="28" x2="125" y2="52" stroke="#C8102E" stroke-width="1.6" opacity="0.5"/>
-                <line x1="155" y1="28" x2="155" y2="52" stroke="#F5B700" stroke-width="1.6" opacity="0.5"/>
-                <line x1="185" y1="28" x2="185" y2="52" stroke="#C8102E" stroke-width="1.6" opacity="0.5"/>
-              </svg>
-            </div>
-
-            <div class="science-caption">
-              <strong>Science &amp; Innovation</strong><br/>
-              Advancing Uganda's research
+            <div class="gov-symbols-caption">
+              <strong>Republic of Uganda</strong>
+              <span>For God and My Country</span>
             </div>
           </div>
         </div>
@@ -2969,40 +3051,40 @@
           The national <em>data, research and project</em> repository for <em>young scientific talents</em>.
         </div>
       </div>
-<div class="snapshot-item" onclick="goTo('browse')" style="cursor:pointer;">
-  <div class="snap-number" id="snap-total">0</div>
-  <div class="snap-label">Innovations</div>
-</div>
-
-<div class="snapshot-item" onclick="goTo('browse')" style="cursor:pointer;">
-  <div class="snap-number" id="snap-universities">0</div>
-  <div class="snap-label">Universities</div>
-</div>
-
-<div class="snapshot-item" onclick="goTo('browse')" style="cursor:pointer;">
-  <div class="snap-number" id="snap-sectors">0</div>
-  <div class="snap-label">Sectors</div>
-</div>
-
-<div class="snapshot-item" onclick="goTo('browse')" style="cursor:pointer;">
-  <div class="snap-number" id="snap-protected">0</div>
-  <div class="snap-label">Protected</div>
-</div>
+      <div class="snapshot-inner">
+        <div class="snap" onclick="goTo('browse')" style="cursor:pointer;">
+          <div class="num" id="snap-total">0</div>
+          <div class="lbl">Innovations</div>
+        </div>
+        <div class="snap" onclick="goTo('browse')" style="cursor:pointer;">
+          <div class="num" id="snap-universities">0</div>
+          <div class="lbl">Universities</div>
+        </div>
+        <div class="snap" onclick="goTo('browse')" style="cursor:pointer;">
+          <div class="num" id="snap-sectors">12</div>
+          <div class="lbl">Sectors</div>
+        </div>
+        <div class="snap" onclick="goTo('browse')" style="cursor:pointer;">
+          <div class="num" id="snap-protected">0</div>
+          <div class="lbl">Protected</div>
+        </div>
+      </div>
+    </div>
     <!-- ============ END COLORED SNAPSHOT ============ -->
 
     <section class="landing-section">
       <span class="section-eyebrow">What is SciPool UG</span>
       <h2 class="section-heading">A national pool of <span>young scientific talent</span></h2>
-      <p class="section-sub">SciPool UG is the digital home of the Presidential Initiative for Young Scientists. It brings together students and early career researchers from every accredited Ugandan university into one collaborative ecosystem for science commercialisation, innovation and evidence based policy making.</p>
+      <p class="section-sub">SciPool UG is the official digital home of Uganda's national effort to capture, protect and commercialise the research of young scientists. It brings students and early-career researchers from every accredited Ugandan university into one controlled ecosystem for science commercialisation, innovation and evidence-based policy making.</p>
 
       <div class="story-block">
         <div class="story-text">
-          <p><strong>Every year Uganda's universities produce hundreds of final year projects, research papers and working prototypes.</strong> Most never leave the campus shelf. They sit in hard drives, in drawers, in supervisors' offices and in students' memories. Meanwhile, Uganda imports the majority of its medical devices, industrial machinery, agricultural technology and digital systems. Most of these imports are conceptually no more advanced than what our own students already design.</p>
-          <p>SciPool UG exists to close that gap. It captures each innovation the moment it is finished, protects it with a timestamped hash, and puts it in front of the investors, manufacturers and government agencies who can turn it into a product, a business and a job.</p>
+          <p><strong>Every year Uganda's universities produce hundreds of final year projects, research papers and working prototypes.</strong> Most never leave the campus shelf. They sit in hard drives, in drawers, in supervisors' offices and in students' memories. Meanwhile, Uganda imports the majority of its medical devices, industrial machinery, agricultural technology and digital systems. Most of these imports are conceptually no more advanced than what our own students already design and defend for academic credit.</p>
+          <p>SciPool UG exists to close that gap. It captures each innovation the moment it is finished, assigns a verifiable SHA-256 hash, routes it through the official sector desk and regulatory protection process, and only then makes accepted work available to approved investors, manufacturers and government agencies.</p>
         </div>
         <div class="story-visual">
           <div class="story-stat"><div class="num">9</div><div class="lbl">Stages of the national commercialisation pipeline</div></div>
-          <div class="story-stat"><div class="num">10</div><div class="lbl">Sectors where young scientists are already innovating</div></div>
+          <div class="story-stat"><div class="num">12</div><div class="lbl">Sectors where young scientists are already innovating</div></div>
           <div class="story-stat"><div class="num">1</div><div class="lbl">Pool. Every university. Every sector. One national effort.</div></div>
         </div>
       </div>
@@ -3014,15 +3096,15 @@
         <h2 class="section-heading">From idea to <span>industry, in nine stages</span></h2>
         <p class="section-sub">Every innovator is walked through a complete, nationally supported journey. From the moment they submit their first project to the moment their product reaches the market.</p>
         <div class="pipeline-flow">
-          <div class="pipe-step"><span class="num">1</span>Identify</div>
-          <div class="pipe-step"><span class="num">2</span>Organise</div>
-          <div class="pipe-step"><span class="num">3</span>Protect</div>
-          <div class="pipe-step"><span class="num">4</span>Validate</div>
-          <div class="pipe-step"><span class="num">5</span>Incubate</div>
-          <div class="pipe-step"><span class="num">6</span>Finance</div>
-          <div class="pipe-step"><span class="num">7</span>Commercialise</div>
-          <div class="pipe-step"><span class="num">8</span>Manufacture</div>
-          <div class="pipe-step"><span class="num">9</span>Scale Up</div>
+          <div class="pipe-step" title="Stage 1 – Identify: Discovery of promising student and early-career research through university chapters, national challenges and direct submission. Researchers receive an immediate SHA-256 timestamped hash upon upload."><span class="num">1</span>Identify</div>
+          <div class="pipe-step" title="Stage 2 – Organise: Sector desks classify, catalogue and assign the submission to the correct technical domain among the 12 national sectors."><span class="num">2</span>Organise</div>
+          <div class="pipe-step" title="Stage 3 – Validate: Technical review by sector professionals and academics to confirm scientific merit, originality and readiness."><span class="num">3</span>Validate</div>
+          <div class="pipe-step" title="Stage 4 – Protect: Regulatory body verifies ownership, generates the official legal certificate of authorship and IP protection, then returns the work for publication."><span class="num">4</span>Protect</div>
+          <div class="pipe-step" title="Stage 5 – Incubate: Selected innovations enter structured incubation with mentorship, prototyping support and business development."><span class="num">5</span>Incubate</div>
+          <div class="pipe-step" title="Stage 6 – Finance: Linkage to national investment funds, grants, angel investors and government challenge prizes."><span class="num">6</span>Finance</div>
+          <div class="pipe-step" title="Stage 7 – Commercialise: Business model refinement, market testing and preparation for industry uptake."><span class="num">7</span>Commercialise</div>
+          <div class="pipe-step" title="Stage 8 – Manufacture: Partnerships with local manufacturers and technology transfer centres to produce at scale."><span class="num">8</span>Manufacture</div>
+          <div class="pipe-step" title="Stage 9 – Scale Up: National and regional market expansion, export readiness and continuous improvement."><span class="num">9</span>Scale Up</div>
         </div>
       </div>
     </section>
@@ -3134,18 +3216,6 @@
             <h4>Dive into <span class="accent">SciPool UG</span></h4>
             <p>The national data, research and project repository for young scientific talents. Register to access the full pool, save shortlists and message innovators directly.</p>
             <button class="btn" onclick="openAuthModal('signup')" type="button">Create Free Account</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="landing-section alt">
-      <div class="inner">
-        <div class="quote-block">
-          <div class="quote-avatar">WE</div>
-          <div>
-            <p class="quote-text">Uganda's talent pipeline is already producing scientists, engineers and innovators every year. SciPool UG is the pool that gathers them, and the bridge that connects their work to industrialisation, youth employment and reduced dependence on imported technology.</p>
-            <p class="quote-author">Wamezaya Ebenezer<small>Chief Scientist, IUYSC. Health Minister, Makerere University Students' Guild.</small></p>
           </div>
         </div>
       </div>
@@ -3275,6 +3345,8 @@
         <option>Biotechnology</option>
         <option>Robotics and Automation</option>
         <option>Construction and Transport Tech</option>
+        <option>Defence, Security and Public Safety Research</option>
+        <option>Financial Technology and Economic Innovation</option>
       </select>
       <select id="challenge-status-filter">
         <option value="open">Open</option>
@@ -3422,6 +3494,8 @@
               <option>ICT and Artificial Intelligence</option>
               <option>Environmental Technologies</option>
               <option>Construction and Transport Tech</option>
+              <option>Defence, Security and Public Safety Research</option>
+              <option>Financial Technology and Economic Innovation</option>
             </select>
           </div>
           <div class="form-row">
@@ -3563,18 +3637,46 @@
   <section class="view" id="view-about">
     <h3 class="section-title">About SciPool UG</h3>
     <div class="form-wrap wide">
-      <p style="margin-bottom:18px;"><strong>SciPool UG</strong> is the national data, research and project repository for young scientific talents. It is the digital home of the <strong>Presidential Initiative for Young Scientists (PIYS)</strong>, operating through the <strong>Inter University Young Scientists Consortium (IUYSC)</strong>.</p>
-      <p style="margin-bottom:18px;">It gathers the research of young and emerging scientists from every accredited Ugandan university, protects it, and connects it to industry, investors and government.</p>
-      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Our five strategic pillars</h4>
+      <p style="margin-bottom:18px;"><strong>SciPool UG</strong> is the official national data, research and project repository of the Republic of Uganda for young scientific talents. It is operated under the <strong>Science, Technology and Innovation Office of the President</strong> and the <strong>Inter University Young Scientists Consortium (IUYSC)</strong>.</p>
+      <p style="margin-bottom:18px;">It gathers research from students and early-career scientists across every accredited Ugandan university, subjects it to a controlled sector-desk review and regulatory protection process, and only then makes accepted work available to approved investors, manufacturers and government agencies.</p>
+
+      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Account &amp; Access Model (Government-controlled)</h4>
+      <ul style="padding-left:22px; line-height:1.9; color:var(--ink-soft); margin-bottom:20px;">
+        <li><strong>Young Scientists &amp; University Chapters</strong> may create accounts, upload research and view published work.</li>
+        <li><strong>Investors and Government / Policy accounts</strong> must be created and then approved by the Super Administrator before they can view full data or post challenges.</li>
+        <li><strong>Super Administrator</strong> (admin@gmail.com) is the sole account authorised to approve Investor/Government accounts, create the 12 Sector Desk accounts and create Regulatory Body accounts. Password may be changed; email is fixed.</li>
+        <li>Upon upload a researcher immediately receives a SHA-256 hash. The submission is routed only to the matching Sector Desk.</li>
+        <li>Sector professionals review the work. If meritorious they forward it to the Regulatory Body for formal ownership verification and issuance of the legal protection certificate.</li>
+        <li>The researcher is notified and receives the certificate. Only after regulatory clearance does the Sector Desk publish the work for public (and approved Investor/Government) viewing.</li>
+        <li>Super Admin can view all unpublished submissions but cannot publish them.</li>
+      </ul>
+
+      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Twelve National Sectors</h4>
+      <ol style="padding-left:22px; line-height:1.9; color:var(--ink-soft); columns:2; margin-bottom:20px;">
+        <li>Health and Pharmaceuticals</li>
+        <li>Medical Devices and Diagnostics</li>
+        <li>Biotechnology</li>
+        <li>Agriculture and Agro-processing</li>
+        <li>Engineering and Manufacturing</li>
+        <li>Renewable Energy</li>
+        <li>Robotics and Automation</li>
+        <li>ICT and Artificial Intelligence</li>
+        <li>Environmental Technologies</li>
+        <li>Construction and Transport Tech</li>
+        <li>Defence, Security and Public Safety Research</li>
+        <li>Financial Technology and Economic Innovation</li>
+      </ol>
+
+      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Five Strategic Pillars</h4>
       <ol style="padding-left:22px; line-height:2; color:var(--ink-soft);">
         <li><strong>Discover.</strong> National innovation challenge and repository</li>
         <li><strong>Develop.</strong> Incubation, scientific entrepreneurship, IP academy and prototyping</li>
-        <li><strong>Protect.</strong> National student patent program and IP support centre</li>
-        <li><strong>Commercialise.</strong> Start up accelerator, research marketplace and investment fund</li>
+        <li><strong>Protect.</strong> National student patent program and regulatory verification</li>
+        <li><strong>Commercialise.</strong> Start-up accelerator, research marketplace and investment fund</li>
         <li><strong>Industrialise.</strong> Manufacturing partnerships, industry linkage and export readiness</li>
       </ol>
-      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Contact</h4>
-      <p><strong>Wamezaya Ebenezer</strong><br/>Chief Scientist, IUYSC<br/>Health Minister, Makerere University Students' Guild</p>
+      <h4 style="margin:24px 0 12px; color:var(--flag-red); font-weight:800;">Official Contact</h4>
+      <p>Science, Technology and Innovation Office of the President<br/>Republic of Uganda<br/>Inter University Young Scientists Consortium (IUYSC)</p>
     </div>
   </section>
 <section class="view" id="view-verify">
@@ -3610,13 +3712,17 @@
 
 <footer>
   <div class="flag-stripe"></div>
+  <div style="margin: 0 auto 16px; max-width: 90px;">
+    <img src="emblem.png" alt="Coat of Arms of Uganda" style="width:100%; height:auto; filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));" />
+  </div>
   <div class="footer-brand">Sci<span class="pool">Pool</span> <span class="ug">UG</span></div>
-  <p class="footer-full-name">Presidential Initiative for Young Scientists (PIYS)</p>
-  <p style="margin-top:6px;">Inter University Young Scientists Consortium (IUYSC)</p>
+  <p class="footer-full-name">THE REPUBLIC OF UGANDA</p>
+  <p style="margin-top:6px;">Science, Technology and Innovation Office of the President</p>
+  <p style="margin-top:4px;">Inter University Young Scientists Consortium (IUYSC)</p>
   <div class="footer-identity">
     The national <em>data, research and project</em> repository for <em>young scientific talents</em>.
   </div>
-  <p style="margin-top:14px; font-size:11px;">© 2026 IUYSC. Presented to the Science, Technology and Innovation Office of the President.</p>
+  <p style="margin-top:14px; font-size:11px;">© 2026 Government of Uganda · For God and My Country</p>
 </footer>
 
 <script type="module" src="/src/main.js"></script>
