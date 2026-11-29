@@ -79,27 +79,33 @@ let adminState = {
    ============================================================ */
 
 /**
- * Platform admin check used across the app.
- * True for Super Admin, listed admin emails, Sector Desk and Regulatory staff.
+ * Super Admin only (platform control — approvals, create desks).
  */
-export function isAdmin(user) {
-  if (!user || !user.email) return false;
-  const email = String(user.email).toLowerCase().trim();
+export function isSuperAdmin(user) {
+  if (!user) return false;
+  const email = String(user.email || "").toLowerCase().trim();
   if (email === adminState.superAdminEmail.toLowerCase()) return true;
   if (adminState.adminEmails.some(e => e.toLowerCase() === email)) return true;
-  // Also honour role from profile if present
-  if (user.role === "super_admin" || user.role === "Super Admin") return true;
   const role = String(user.role || "").toLowerCase();
-  if (role === "sector_desk" || role === "sector desk") return true;
-  if (role === "regulatory" || role === "regulatory body" || role === "regulator") return true;
-  return false;
+  return role === "super_admin" || role === "super admin";
 }
 
-export function isSuperAdmin(user) {
-  if (!user || !user.email) return false;
-  return String(user.email).toLowerCase().trim() === adminState.superAdminEmail.toLowerCase()
-    || user.role === "super_admin"
-    || user.role === "Super Admin";
+export function isSectorDesk(user) {
+  const role = String(user?.role || "").toLowerCase();
+  return role === "sector_desk" || role === "sector desk";
+}
+
+export function isRegulatory(user) {
+  const role = String(user?.role || "").toLowerCase();
+  return role === "regulatory" || role === "regulatory body" || role === "regulator";
+}
+
+/**
+ * Anyone who may open the moderation workspace (Admin nav).
+ * Super Admin + Sector Desk + Regulatory.
+ */
+export function isAdmin(user) {
+  return isSuperAdmin(user) || isSectorDesk(user) || isRegulatory(user);
 }
 
 export function setAdminInnovations(items) {
@@ -152,18 +158,44 @@ export function renderAdminDashboard() {
   const container = document.getElementById("view-admin");
   if (!container) return;
 
+  const user = (typeof window !== "undefined" && window.CURRENT_USER) ? window.CURRENT_USER : null;
+  const superA = isSuperAdmin(user);
+  const desk = isSectorDesk(user);
+  const reg = isRegulatory(user);
+  const deskSector = (user && (user.sector || user.profile?.sector)) || "";
+
+  // Staff only need the queue tab
+  if ((desk || reg) && !["submissions"].includes(adminState.tab)) {
+    adminState.tab = "submissions";
+  }
+
+  let titleHtml = `Platform <span>Administration</span>`;
+  let subtitle = "Manage every submission, every researcher, and what gets featured on the homepage. Super Admin controls account approvals and sector desks.";
+  if (desk) {
+    titleHtml = `Sector Desk <span>${esc(deskSector || "Queue")}</span>`;
+    subtitle = "You only receive research in your assigned sector. Review it, forward to the Regulatory Body, then publish after ownership is protected.";
+  } else if (reg) {
+    titleHtml = `Regulatory <span>Body</span>`;
+    subtitle = "You receive research forwarded from all sector desks. Confirm ownership, issue the protection certificate, and return the work to the sector desk for publishing.";
+  }
+
+  const tabBtns = [];
+  tabBtns.push(`<button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">${desk ? "My sector queue" : reg ? "Regulatory queue" : "Submissions"}</button>`);
+  if (superA) {
+    tabBtns.push(`<button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">Researchers</button>`);
+    tabBtns.push(`<button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">Featured</button>`);
+    tabBtns.push(`<button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">Approvals</button>`);
+    tabBtns.push(`<button data-admin-tab="desks" class="${adminState.tab === "desks" ? "active" : ""}">Sector desks &amp; Regulators</button>`);
+  }
+
   container.innerHTML = `
     <div class="chapter-header" style="margin-bottom:22px;">
-      <h2>Platform <span>Administration</span></h2>
-      <p>Manage every submission, every researcher, and what gets featured on the homepage. Super Admin controls account approvals and sector desks.</p>
+      <h2>${titleHtml}</h2>
+      <p>${subtitle}</p>
     </div>
 
     <div class="tab-switch" id="admin-tabs" style="flex-wrap:wrap;">
-      <button data-admin-tab="submissions" class="${adminState.tab === "submissions" ? "active" : ""}">Submissions</button>
-      <button data-admin-tab="researchers" class="${adminState.tab === "researchers" ? "active" : ""}">Researchers</button>
-      <button data-admin-tab="featured" class="${adminState.tab === "featured" ? "active" : ""}">Featured</button>
-      <button data-admin-tab="approvals" class="${adminState.tab === "approvals" ? "active" : ""}">Approvals</button>
-      <button data-admin-tab="desks" class="${adminState.tab === "desks" ? "active" : ""}">Sector desks & Regulators</button>
+      ${tabBtns.join("")}
     </div>
 
     <div id="admin-tab-content"></div>
@@ -178,10 +210,11 @@ export function renderAdminDashboard() {
 
   const content = document.getElementById("admin-tab-content");
   if (adminState.tab === "submissions") renderSubmissionsTab(content);
-  else if (adminState.tab === "researchers") renderResearchersTab(content);
-  else if (adminState.tab === "approvals") renderApprovalsTab(content);
-  else if (adminState.tab === "desks") renderDesksTab(content);
-  else renderFeaturedTab(content);
+  else if (adminState.tab === "researchers" && superA) renderResearchersTab(content);
+  else if (adminState.tab === "approvals" && superA) renderApprovalsTab(content);
+  else if (adminState.tab === "desks" && superA) renderDesksTab(content);
+  else if (adminState.tab === "featured" && superA) renderFeaturedTab(content);
+  else renderSubmissionsTab(content);
 }
 
 /* ============================================================
@@ -268,26 +301,26 @@ function paintSubmissionRows() {
 
   let list = adminState.currentInnovations.slice();
 
-  // Role-scoped queues
+  // Role-scoped queues — STRICT enforcement
   const actor = (typeof window !== "undefined" && window.CURRENT_USER) ? window.CURRENT_USER : null;
   if (actor) {
-    const role = (actor.role || "").toLowerCase();
-    if (role === "sector_desk" || role === "sector desk") {
+    if (isSectorDesk(actor)) {
       const deskSector = actor.sector || actor.profile?.sector || "";
       list = list.filter(i => {
         if (deskSector && i.sector !== deskSector) return false;
         const s = (i.adminStatus || "submitted").toLowerCase();
-        // Desk sees their sector at submitted, sector_review, protected (to publish)
-        return ["submitted", "sector_review", "protected", "regulatory_review"].includes(s)
-          || s === "published";
+        // Inbox: submitted + sector_review; after legalisation: protected (to publish)
+        // regulatory_review is with the regulator — desk may still see it read-only if needed
+        return ["submitted", "sector_review", "protected"].includes(s);
       });
-    } else if (role === "regulatory" || role === "regulatory body" || role === "regulator") {
+    } else if (isRegulatory(actor)) {
       list = list.filter(i => {
         const s = (i.adminStatus || "").toLowerCase();
-        return s === "regulatory_review" || s === "protected";
+        // Only work waiting for legalisation (all sectors)
+        return s === "regulatory_review";
       });
     }
-    // Super Admin / other admins see everything
+    // Super Admin sees everything
   }
 
   const q = adminState.submissionsQuery.toLowerCase().trim();
@@ -395,36 +428,37 @@ async function openManageSubmissionModal(id) {
   const actor = (typeof window !== "undefined" && window.CURRENT_USER) ? window.CURRENT_USER : null;
   const actorEmail = (actor?.email || "").toLowerCase();
   const actorRole = (actor?.role || "").toLowerCase();
-  const isSuper = actorEmail === adminState.superAdminEmail.toLowerCase()
-    || actorRole === "super_admin" || actorRole === "super admin";
-  const isDesk = actorRole === "sector_desk" || actorRole === "sector desk";
-  const isRegulator = actorRole === "regulatory" || actorRole === "regulatory body" || actorRole === "regulator";
+  const isSuper = isSuperAdmin(actor);
+  const isDesk = isSectorDesk(actor);
+  const isRegulator = isRegulatory(actor);
 
   // Pipeline stages shown for reference
   const pipelineStages = RESEARCH_PIPELINE;
   const stageIndex = pipelineStages.indexOf(currentStatus);
 
-  // Action buttons available for this actor + current stage
+  // Action buttons — STRICT by role
+  // Sector Desk: start review, forward, publish (only when protected)
+  // Regulatory: protect only
+  // Super Admin: view only (no forward / protect / publish)
   let pipelineActionsHtml = "";
-  if (isDesk || isSuper) {
+  if (isDesk && !isSuper) {
     if (currentStatus === "submitted") {
       pipelineActionsHtml += `<button class="btn btn-sm btn-black" id="m-start-review" type="button">Start sector review</button>`;
     }
     if (currentStatus === "submitted" || currentStatus === "sector_review") {
       pipelineActionsHtml += `<button class="btn btn-sm btn-red" id="m-forward-reg" type="button">Forward to Regulatory</button>`;
     }
-    // Only Sector Desk may publish (Super Admin must NOT publish)
-    if (currentStatus === "protected" && isDesk) {
+    if (currentStatus === "protected") {
       pipelineActionsHtml += `<button class="btn btn-sm" id="m-publish" type="button" style="background:var(--gold);color:var(--charcoal);font-weight:800;">Publish for public</button>`;
     }
-    if (currentStatus === "protected" && isSuper) {
-      pipelineActionsHtml += `<p style="font-size:12px;color:var(--ink-faint);margin:0;">Super Admin can view but cannot publish. Sector Desk must publish.</p>`;
+  }
+  if (isRegulator && !isSuper) {
+    if (currentStatus === "regulatory_review") {
+      pipelineActionsHtml += `<button class="btn btn-sm" id="m-protect" type="button" style="background:#1e3a0f;color:#fff;">Confirm ownership &amp; protect</button>`;
     }
   }
-  if (isRegulator || isSuper) {
-    if (currentStatus === "regulatory_review") {
-      pipelineActionsHtml += `<button class="btn btn-sm" id="m-protect" type="button" style="background:#1e3a0f;color:#fff;">Confirm ownership & protect</button>`;
-    }
+  if (isSuper) {
+    pipelineActionsHtml += `<p style="font-size:12px;color:var(--ink-faint);margin:0;">Super Admin has read-only access to the pipeline. Sector Desk publishes; Regulatory protects.</p>`;
   }
 
   const html = `
