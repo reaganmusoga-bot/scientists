@@ -707,7 +707,7 @@ function cardHTML(item) {
   const ico = SECTOR_ICONS[item.sector] || "—";
   const mediaCount = (item.media || []).length;
   const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);font-size:9px;margin-left:6px;">Featured</span>' : "";
-  const editorBadge = item.editorPick ? '<span class="pill published" style="font-size:9px;margin-left:6px;">Editor's pick</span>' : "";
+  const editorBadge = item.editorPick ? "<span class=\"pill published\" style=\"font-size:9px;margin-left:6px;\">Editor's pick</span>" : "";
   return `
     <div class="card">
       <span class="tag ${item.visibility === "public" ? "" : "yellow"}">${ico} ${escapeHtml(item.sector)}</span>
@@ -949,7 +949,7 @@ function innCardHTML(item) {
   const kwList = item.keywords ? item.keywords.split(",").map(k => k.trim()).filter(Boolean).slice(0, 5) : [];
   const trlHigh = item.trl >= 6;
   const featureBadge = item.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">Featured</span>' : "";
-  const editorBadge = item.editorPick ? '<span class="pill published">Editor's pick</span>' : "";
+  const editorBadge = item.editorPick ? "<span class=\"pill published\">Editor's pick</span>" : "";
   const authorUser = USERS_CACHE.find(u => u.email === item.email);
   const avatarHTML = (authorUser && authorUser.avatarUrl)
     ? `<img src="${authorUser.avatarUrl}" alt="" />`
@@ -1082,7 +1082,7 @@ function openDrawer(id) {
   ` : "";
 
   const featureBadge = d.featured ? '<span class="pill" style="background:var(--gold);color:var(--charcoal);">Featured</span>' : "";
-  const editorBadge = d.editorPick ? '<span class="pill published">Editor's pick</span>' : "";
+  const editorBadge = d.editorPick ? "<span class=\"pill published\">Editor's pick</span>" : "";
 
   const bodyEl = document.getElementById("drawer-body");
   if (!bodyEl) return;
