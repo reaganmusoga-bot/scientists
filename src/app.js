@@ -189,8 +189,8 @@ function fileToBase64(file) {
 /** True for the hard-coded Super Admin (admin@gmail.com) or role super_admin */
 function isSuperAdminUser(user) {
   if (!user) return false;
-  const email = (user.email || "").toLowerCase();
-  if (email === "admin@gmail.com") return true;
+  const email = (user.email || "").toLowerCase().trim();
+  if (email === "admin@gmail.com" || email === "reaganmusoga@gmail.com") return true;
   if (user.role === "super_admin" || user.role === "Super Admin") return true;
   if (window.SCIPOOL && typeof window.SCIPOOL.isSuperAdmin === "function") {
     try { return window.SCIPOOL.isSuperAdmin(user); } catch (_) {}
@@ -225,9 +225,13 @@ function applyBodyRoleClasses() {
     "role-government",
     "role-admin",
     "role-super-admin",
-    "role-investor"
+    "role-investor",
+    "role-sector-desk",
+    "role-regulatory"
   );
   if (!CURRENT_USER) return;
+
+  const role = String(CURRENT_USER.role || "").toLowerCase();
 
   if (CURRENT_USER.role === "University Chapter") {
     document.body.classList.add("role-chapter");
@@ -245,8 +249,12 @@ function applyBodyRoleClasses() {
     document.body.classList.add("role-investor");
   }
 
-  // Admin / Super Admin — drives visibility of Admin + Chapters nav items in CSS
-  if (userIsAdmin(CURRENT_USER)) {
+  // Sector Desk / Regulatory / Super Admin — drives Admin nav + CSS hooks
+  if (role === "sector_desk" || role === "sector desk") {
+    document.body.classList.add("role-sector-desk", "role-admin");
+  } else if (role === "regulatory" || role === "regulatory body" || role === "regulator") {
+    document.body.classList.add("role-regulatory", "role-admin");
+  } else if (userIsAdmin(CURRENT_USER)) {
     document.body.classList.add("role-admin");
     if (isSuperAdminUser(CURRENT_USER)) {
       document.body.classList.add("role-super-admin");
@@ -288,7 +296,8 @@ window.addEventListener("firebase-ready", () => {
       if (!profile.email && fbUser.email) {
         profile.email = fbUser.email.toLowerCase();
       }
-      if ((profile.email || "").toLowerCase() === "admin@gmail.com") {
+      const pe = (profile.email || "").toLowerCase();
+      if (pe === "admin@gmail.com" || pe === "reaganmusoga@gmail.com") {
         profile.role = "super_admin";
         profile.status = "approved";
         profile.accountStatus = "approved";
